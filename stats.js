@@ -36,7 +36,7 @@
   // ------------------------------------------------------------------ look (saved on this browser)
   const S = {
     range: LS.get('dashRange') || 'today', from: LS.get('dashFrom') || '', to: LS.get('dashTo') || '',
-    plat: LS.get('dashPlat') || '', store: LS.get('dashStore') || '',
+    plat: LS.get('dashPlat') || '', store: LS.get('dashGroup') || '', // build S5: a store is its name, its platforms inside it
     data: null, err: null, loading: false, at: 0, prodAll: false,
     cmp: LS.get('dashCmp') || 'auto', prev: null, prevRange: null,
   };
@@ -169,18 +169,30 @@
       else if (!r.ok) S.err = 'server:' + (j.error || r.status);
       else {
         S.data = j; S.err = null; S.at = Date.now();
+        if (S.store && !(j.stores || []).some((x) => x.key === S.store)) { S.store = ''; LS.set('dashGroup', ''); }
         S.prev = b && b.r.ok ? b.j : null; S.prevRange = S.prev ? c : null;
       }
     } catch (e) { S.err = 'down'; }
     S.loading = false; render();
   }
 
-  /** The numbers for what is picked: all, one platform, or one store. */
+  /** Build S5: a store (by name) of an answer. */
+  const storeOf = (d) => (S.store && d ? (d.stores || []).find((x) => x.key === S.store) : null);
+  /** The numbers for what is picked: all, one platform, one store, or one store on one platform. Each carries what was not counted. */
   function picked(d) {
     if (!d) return null;
-    if (S.store) { const s = (d.stores || []).find((x) => x.key === S.store); return s ? s.m : null; }
+    if (S.store) {
+      const s = storeOf(d); if (!s) return null;
+      if (S.plat) { const p = (s.platforms || {})[S.plat]; return p ? p.m : null; }
+      return s.m;
+    }
     if (S.plat) return (d.platforms || {})[S.plat] || null;
-    return d.all;
+    return Object.assign({ skipped: d.skipped }, d.all);
+  }
+  /** "2 test orders · 1 duplicate", or '' when nothing was left out. */
+  function skippedText(m) {
+    const k = m && m.skipped; if (!k || !(k.test || k.duplicates)) return '';
+    return [k.test ? plural(k.test, 'test order') : '', k.duplicates ? plural(k.duplicates, 'duplicate') : ''].filter(Boolean).join(' · ');
   }
 
   // ------------------------------------------------------------------ rendering
@@ -237,7 +249,7 @@
 
   function controlsHTML(d) {
     const pick = (act, val, cur, label, dot) => '<button class="pick" data-act="' + act + '" data-arg="' + esc(val) + '" aria-pressed="' + (cur ? 'true' : 'false') + '">' + (dot ? '<span class="dot" style="background:' + dot + '"></span>' : '') + esc(label) + '</button>';
-    const stores = (d.stores || []).filter((s) => !S.plat || s.platform === S.plat);
+    const st = storeOf(d);
     const look = (key, val, label) => pick('look', key + ':' + val, (LS.get(key) || ({ dashFont: 'system', dashSize: 'm', dashContrast: 'normal' }[key])) === val, label);
     const theme = document.documentElement.getAttribute('data-theme');
     return '<div class="controls">' +
@@ -245,11 +257,16 @@
       '<div class="row"><span class="field">Compare with</span><div class="seg" role="group" aria-label="Compare with">' +
         cmpOptions().map(([k, l]) => pick('cmp', k, cmpKind() === k, l)).join('') + pick('cmp', 'off', !cmpKind(), 'Off') + '</div></div>' +
       (S.range === 'custom' ? '<div class="row"><label class="field">From <input type="date" id="dfrom" value="' + esc(S.from) + '"></label><label class="field">To <input type="date" id="dto" value="' + esc(S.to) + '"></label></div>' : '') +
-      '<div class="row"><div class="seg" role="group" aria-label="Platform">' + pick('plat', '', !S.plat, 'All platforms') +
-        PORDER.filter((p) => (d.platforms || {})[p] || S.plat === p).map((p) => pick('plat', p, S.plat === p, PLAT[p].label, PLAT[p].color)).join('') + '</div>' +
-        '<label class="field">Store <select id="dstore"><option value="">All stores</option>' +
-          stores.map((s) => '<option value="' + esc(s.key) + '"' + (S.store === s.key ? ' selected' : '') + '>' + esc(s.name + ' · ' + (PLAT[s.platform] || {}).label) + '</option>').join('') +
+      // build S5: the store first (every store of the KDS, by name), then its platforms; all three platforms always
+      '<div class="row"><label class="field">Store <select id="dstore"><option value="">All stores</option>' +
+          (d.stores || []).map((s) => '<option value="' + esc(s.key) + '"' + (S.store === s.key ? ' selected' : '') + '>' + esc(s.name) + '</option>').join('') +
         '</select></label></div>' +
+      '<div class="row"><div class="seg" role="group" aria-label="Platform">' + pick('plat', '', !S.plat, st ? 'All its platforms' : 'All platforms') +
+        PORDER.map((p) => {
+          const off = st && !(st.platforms || {})[p];
+          return off ? '<button class="pick" disabled aria-disabled="true" title="' + esc(st.name + ' is not set up on ' + PLAT[p].label) + '"><span class="dot" style="background:' + PLAT[p].color + '"></span>' + PLAT[p].label + ' · not set up</button>'
+            : pick('plat', p, S.plat === p, PLAT[p].label, PLAT[p].color);
+        }).join('') + '</div></div>' +
       '</div>' +
       '<details class="look"' + (LS.get('dashLookOpen') === '1' ? ' open' : '') + '><summary>Look: dark / light, contrast, font, text size</summary><div class="look-grid">' +
         '<div><div class="lbl">Screen</div><div class="seg">' + pick('theme', 'DARK', theme === 'dark', 'Dark') + pick('theme', 'LIGHT', theme === 'light', 'Light') + '</div></div>' +
@@ -260,8 +277,9 @@
   }
 
   function whatLabel(d) {
-    if (S.store) { const s = (d.stores || []).find((x) => x.key === S.store); if (s) return s.name + ' on ' + (PLAT[s.platform] || {}).label; }
-    if (S.plat) return PLAT[S.plat].label + ', all its stores';
+    const st = storeOf(d);
+    if (st) return st.name + (S.plat ? ' on ' + PLAT[S.plat].label : ', all its platforms');
+    if (S.plat) return PLAT[S.plat].label + ', all stores';
     return 'all stores and platforms';
   }
 
@@ -269,8 +287,12 @@
     const m = picked(d);
     const intro = '<p class="hint" style="margin:0 0 1rem">' + esc(rangeLabel()) + ' · ' + esc(whatLabel(d)) +
       (S.prevRange ? '<br>Compared with ' + esc(S.prevRange.label) + (S.prevRange.running ? ' (the same moment of that day)' : '') : '') + '</p>';
-    if (!m || (m.orders + m.cancelled) === 0) return intro + '<div class="panel"><h2>No orders here yet</h2><p>No orders came in for ' + esc(rangeLabel()) + ' (' + esc(whatLabel(d)) + '). Pick other dates or All stores.</p></div>';
-    return intro + kpisHTML(m, picked(S.prev)) + platformsHTML(d) + seriesHTML(d) + storesHTML(d) + productsHTML(d) +
+    const sk = skippedText(m);
+    const skLine = sk ? '<p class="skipped" role="note">Not counted: ' + esc(sk) + ' (test orders and duplicates never count)</p>' : '';
+    const st = storeOf(d);
+    if (st && S.plat && !(st.platforms || {})[S.plat]) return intro + '<div class="panel"><h2>' + esc(st.name) + ' is not on ' + PLAT[S.plat].label + '</h2><p>This store is not set up on ' + PLAT[S.plat].label + ' on the KDS. When it is (same store name in Stores), it shows here by itself.</p></div>';
+    if (!m || (m.orders + m.cancelled) === 0) return intro + skLine + '<div class="panel"><h2>No orders here yet</h2><p>No orders came in for ' + esc(rangeLabel()) + ' (' + esc(whatLabel(d)) + '). Pick other dates or All stores.</p></div>' + storesHTML(d);
+    return intro + skLine + kpisHTML(m, picked(S.prev)) + platformsHTML(d) + seriesHTML(d) + storesHTML(d) + productsHTML(d) +
       '<p class="how">How it is counted: items and orders come from the KDS tickets (test orders and duplicates never count; a cancelled order counts only as cancelled). ' +
       'Late = Ready pressed after the preparation deadline. Accept late = accepted after the app\'s accept countdown ran out. ' +
       'Driver arrival = from Accept to the first "Driver arrived". Driver wait = from "Driver arrived" until Ready was pressed (0 when the food was ready first). ' +
@@ -327,22 +349,29 @@
   }
 
   function platformsHTML(d) {
-    if (S.store) return '';
-    const plats = PORDER.filter((p) => (d.platforms || {})[p] && (!S.plat || S.plat === p));
-    const total = plats.reduce((a, p) => a + d.platforms[p].items, 0) || 1;
-    return '<section><h2>Items sold by platform</h2><div class="share">' + plats.map((p) => {
-      const m = d.platforms[p], w = Math.round(m.items * 1000 / total) / 10;
+    // all three platforms, always (0 when none), or the chosen store's platforms
+    const st = storeOf(d), pst = storeOf(S.prev);
+    const rows = PORDER.filter((p) => !S.plat || S.plat === p).map((p) => {
+      if (st) { const e = (st.platforms || {})[p]; return e ? [p, e.m, ((pst && pst.platforms || {})[p] || { m: { items: 0 } }).m] : null; }
+      return [p, (d.platforms || {})[p] || { items: 0, orders: 0 }, ((S.prev && S.prev.platforms) || {})[p] || { items: 0 }];
+    }).filter(Boolean);
+    if (!rows.length) return '';
+    const total = rows.reduce((a, r) => a + (r[1].items || 0), 0) || 1;
+    return '<section><h2>Items sold by platform' + (st ? ' · ' + esc(st.name) : '') + '</h2><div class="share">' + rows.map(([p, m, pm]) => {
+      const w = Math.round((m.items || 0) * 1000 / total) / 10, sk = skippedText(m);
       return '<div class="line"><span class="name"><span class="sw" style="background:' + PLAT[p].color + '"></span>' + PLAT[p].label + '</span>' +
         '<div class="track" aria-hidden="true"><div class="fill" style="width:' + w + '%;background:' + PLAT[p].color + '"></div></div>' +
-        '<span class="val num"><b>' + n0(m.items) + '</b> items <small>· ' + w + '% · ' + plural(m.orders, 'order') +
-          (S.prev ? ' · ' + n0(((S.prev.platforms || {})[p] || { items: 0 }).items) + ' before' : '') + '</small></span></div>';
+        '<span class="val num"><b>' + n0(m.items) + '</b> items <small>· ' + w + '% · ' + plural(m.orders || 0, 'order') +
+          (S.prev ? ' · ' + n0(pm.items) + ' before' : '') + (sk ? ' · not counted: ' + esc(sk) : '') + '</small></span></div>';
     }).join('') + '</div></section>';
   }
 
   function seriesHTML(d) {
-    const s = d.series; if (!s || !s.buckets || !s.buckets.length || S.store) return '';
-    const plats = PORDER.filter((p) => !S.plat || S.plat === p);
-    const vals = s.buckets.map((b) => plats.map((p) => (b.items || {})[p] || 0));
+    const s = d.series; if (!s || !s.buckets || !s.buckets.length) return '';
+    const st = storeOf(d);
+    const plats = PORDER.filter((p) => (!S.plat || S.plat === p) && (!st || (st.platforms || {})[p]));
+    // a chosen store: its own items per platform ("store|platform")
+    const vals = s.buckets.map((b) => plats.map((p) => (S.store ? (b.store || {})[S.store + '|' + p] : (b.items || {})[p]) || 0));
     const max = Math.max(1, ...vals.map((v) => v.reduce((a, x) => a + x, 0)));
     const W = Math.max(300, Math.min(1180, (document.querySelector('.wrap') || document.body).clientWidth - 32 || 720)), H = 220, L = 34, B = 26, T = 10, n = s.buckets.length, gap = n > 40 ? 1 : 3, bw = Math.max(2, (W - L) / n - gap);
     const hour = s.unit === 'hour';
@@ -363,37 +392,58 @@
   }
 
   function storesHTML(d) {
-    const rows = (d.stores || []).filter((s) => (!S.plat || s.platform === S.plat) && (!S.store || s.key === S.store));
-    if (!rows.length) return '';
+    // build S5: one row per store (by name) with its totals, its platforms underneath
+    const list = (d.stores || []).filter((s) => !S.store || s.key === S.store);
+    if (!list.length) return '';
     const cell = (v, sub, bad) => '<td class="num' + (bad ? ' bad' : '') + '">' + v + (sub ? '<span class="sub">' + sub + '</span>' : '') + '</td>';
-    return '<section><h2>Stores</h2><p class="hint">Each store on each platform. Late and over times are against the deadline of the app; arrival and wait come from the driver\'s first "arrived".</p>' +
+    const row = (cls, label, m, pm) => {
+      const pr = m.prep, ac = m.accept, dr = m.driver, p = m.print;
+      return '<tr class="' + cls + '"><td>' + label + '</td>' +
+        cell(n0(m.items), [S.prev ? n0(pm ? pm.items : 0) + ' before' : '', m.cancelled ? n0(m.cancelled) + ' cancelled' : ''].filter(Boolean).join(' · ')) + cell(n0(m.orders)) +
+        cell(pr.n ? dur(pr.avgMs) : '–', pr.onTime ? dur(pr.avgLeftMs) + ' left' : '') +
+        cell(pr.judged ? pct(pr.latePct) : '–', pr.late ? n0(pr.late) + ' · ' + dur(pr.totalOverMs) + ' over' : '', pr.late > 0) +
+        cell(ac.clockN ? pct(ac.latePct) : '–', ac.late ? n0(ac.late) + ' · ' + dur(ac.totalLateMs) : '', ac.late > 0) +
+        cell(dr.arrivedN ? dur(dr.avgArriveMs) : '–', dr.arrivedN ? n0(dr.arrivedN) + ' arrived' : '') +
+        cell(dr.waitN ? dur(dr.avgWaitMs) : '–', dr.waited ? n0(dr.waited) + ' waited' : '') +
+        cell(p.n ? dur(p.avgMs) : '–', p.notPrinted ? n0(p.notPrinted) + ' not printed' : '') + '</tr>';
+    };
+    const body = list.map((s) => {
+      const ps = (S.prev && (S.prev.stores || []).find((x) => x.key === s.key)) || null;
+      const plats = PORDER.filter((p) => (s.platforms || {})[p] && (!S.plat || S.plat === p));
+      const name = '<span class="store-name"><span class="sw" style="background:' + hex6(s.color) + '"></span>' + esc(s.name) + '</span>';
+      if (S.plat) { // one platform picked: the store's row is that platform
+        const e = (s.platforms || {})[S.plat]; if (!e) return '';
+        return row('', name + '<span class="sub">' + PLAT[S.plat].label + '</span>', e.m, ps && (ps.platforms || {})[S.plat] ? ps.platforms[S.plat].m : null);
+      }
+      return row('store-row', name + '<span class="sub">' + (plats.length ? plats.map((p) => PLAT[p].label).join(' · ') : 'no platform yet') + '</span>', s.m, ps ? ps.m : null) +
+        plats.map((p) => {
+          const e = s.platforms[p];
+          const lbl = '<span class="plat-name"><span class="sw" style="background:' + PLAT[p].color + '"></span>' + PLAT[p].label + '</span>' + (e.setUp ? '' : '<span class="sub">not in the KDS Stores list</span>');
+          return row('plat-row', lbl, e.m, ps && (ps.platforms || {})[p] ? ps.platforms[p].m : null);
+        }).join('');
+    }).join('');
+    if (!body) return '';
+    return '<section><h2>Stores</h2><p class="hint">Each store with its platforms underneath. A store is its name in Stores: the same name on GrabFood, GoFood and ShopeeFood is one store. A new store shows here by itself. Late and over times are against the deadline of the app; arrival and wait come from the driver\'s first "arrived".</p>' +
       '<div class="tbl-wrap"><table><thead><tr><th scope="col">Store</th><th scope="col">Items</th><th scope="col">Orders</th><th scope="col">Preparation</th><th scope="col">Ready late</th><th scope="col">Accept late</th><th scope="col">Driver arrival</th><th scope="col">Driver wait</th><th scope="col">Print</th></tr></thead><tbody>' +
-      rows.map((s) => {
-        const m = s.m, pr = m.prep, ac = m.accept, dr = m.driver, p = m.print;
-        return '<tr><td><span class="store-name"><span class="sw" style="background:' + hex6(s.color) + '"></span>' + esc(s.name) + '</span><span class="sub">' + esc((PLAT[s.platform] || {}).label || s.platform) + '</span></td>' +
-          cell(n0(m.items), [S.prev ? n0(((S.prev.stores || []).find((x) => x.key === s.key) || { m: { items: 0 } }).m.items) + ' before' : '', m.cancelled ? n0(m.cancelled) + ' cancelled' : ''].filter(Boolean).join(' · ')) + cell(n0(m.orders)) +
-          cell(pr.n ? dur(pr.avgMs) : '–', pr.onTime ? dur(pr.avgLeftMs) + ' left' : '') +
-          cell(pr.judged ? pct(pr.latePct) : '–', pr.late ? n0(pr.late) + ' · ' + dur(pr.totalOverMs) + ' over' : '', pr.late > 0) +
-          cell(ac.clockN ? pct(ac.latePct) : '–', ac.late ? n0(ac.late) + ' · ' + dur(ac.totalLateMs) : '', ac.late > 0) +
-          cell(dr.arrivedN ? dur(dr.avgArriveMs) : '–', dr.arrivedN ? n0(dr.arrivedN) + ' arrived' : '') +
-          cell(dr.waitN ? dur(dr.avgWaitMs) : '–', dr.waited ? n0(dr.waited) + ' waited' : '') +
-          cell(p.n ? dur(p.avgMs) : '–', p.notPrinted ? n0(p.notPrinted) + ' not printed' : '') + '</tr>';
-      }).join('') + '</tbody></table></div></section>';
+      body + '</tbody></table></div></section>';
   }
 
   function productsHTML(d) {
-    const plats = PORDER.filter((p) => (d.platforms || {})[p] && (!S.plat || S.plat === p));
-    const qtyOf = (pr) => S.store ? (pr.store || {})[S.store] || 0 : S.plat ? (pr.plat || {})[S.plat] || 0 : pr.qty;
+    const st = storeOf(d);
+    const plats = PORDER.filter((p) => (st ? (st.platforms || {})[p] : (d.platforms || {})[p].items > 0) && (!S.plat || S.plat === p));
+    // per platform: the store's own ("store|platform") when a store is picked
+    const colQty = (pr, p) => (S.store ? (pr.store || {})[S.store + '|' + p] : (pr.plat || {})[p]) || 0;
+    const qtyOf = (pr) => S.plat ? colQty(pr, S.plat) : S.store ? (pr.store || {})[S.store] || 0 : pr.qty;
     const list = (d.products || []).map((pr) => [pr, qtyOf(pr)]).filter((x) => x[1] > 0).sort((a, b) => b[1] - a[1]);
     if (!list.length) return '';
     const shown = S.prodAll ? list : list.slice(0, 15);
-    const showCols = !S.store && plats.length > 1;
+    const showCols = !S.plat && plats.length > 1;
     const prevQty = {}; if (S.prev) (S.prev.products || []).forEach((pr) => { prevQty[pr.name.trim().replace(/\s+/g, ' ').toLowerCase()] = qtyOf(pr); });
     const before = (pr) => prevQty[pr.name.trim().replace(/\s+/g, ' ').toLowerCase()] || 0;
     return '<section><h2>Top products</h2><p class="hint">By the item name on the ticket. The same name with other capitals or spaces counts as one product.</p>' +
       '<div class="tbl-wrap"><table><thead><tr><th scope="col">Product</th><th scope="col">Sold</th>' + (S.prev ? '<th scope="col">Before</th>' : '') + (showCols ? plats.map((p) => '<th scope="col">' + PLAT[p].label + '</th>').join('') : '') + '</tr></thead><tbody>' +
       shown.map(([pr, q], i) => '<tr><td><span class="num">' + (i + 1) + '.</span> ' + esc(pr.name) + '</td><td class="num"><b>' + n0(q) + '</b></td>' + (S.prev ? '<td class="num">' + n0(before(pr)) + '</td>' : '') +
-        (showCols ? plats.map((p) => '<td class="num">' + (((pr.plat || {})[p]) ? n0(pr.plat[p]) : '–') + '</td>').join('') : '') + '</tr>').join('') +
+        (showCols ? plats.map((p) => '<td class="num">' + (colQty(pr, p) ? n0(colQty(pr, p)) : '–') + '</td>').join('') : '') + '</tr>').join('') +
       '</tbody></table></div>' +
       (list.length > 15 ? '<div class="more"><button class="pick" data-act="prodAll">' + (S.prodAll ? 'Show the top 15' : 'Show all ' + n0(list.length) + ' products') + '</button></div>' : '') + '</section>';
   }
@@ -405,7 +455,7 @@
     switch (a) {
       case 'reload': return load();
       case 'range': S.range = arg; LS.set('dashRange', arg); if (arg === 'custom' && !S.from) { S.from = S.to = ymd(new Date()); } return load();
-      case 'plat': S.plat = arg; S.store = ''; LS.set('dashPlat', arg); LS.set('dashStore', ''); return render();
+      case 'plat': S.plat = arg; LS.set('dashPlat', arg); return render();
       case 'theme': LS.set('theme', arg); return render();
       case 'look': { const i = arg.indexOf(':'); LS.set(arg.slice(0, i), arg.slice(i + 1)); return render(); }
       case 'cmp': S.cmp = arg; LS.set('dashCmp', arg); return load();
@@ -437,7 +487,7 @@
   });
   document.addEventListener('change', (e) => {
     const t = e.target;
-    if (t.id === 'dstore') { S.store = t.value; LS.set('dashStore', t.value); render(); }
+    if (t.id === 'dstore') { S.store = t.value; LS.set('dashGroup', t.value); S.plat = ''; LS.set('dashPlat', ''); render(); }
     if (t.id === 'dfrom' || t.id === 'dto') { S[t.id === 'dfrom' ? 'from' : 'to'] = t.value; LS.set(t.id === 'dfrom' ? 'dashFrom' : 'dashTo', t.value); load(); }
   });
   document.addEventListener('toggle', (e) => { if (e.target.matches && e.target.matches('details.look')) LS.set('dashLookOpen', e.target.open ? '1' : '0'); }, true);

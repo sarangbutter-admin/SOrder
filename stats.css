@@ -96,6 +96,13 @@ body.dash { font-size: 1rem; line-height: 1.45; }
 .dash td.bad { color: var(--late); font-weight: 700; }
 .dash td .sub { display: block; font-size: .8125rem; color: var(--muted); }
 .dash .store-name { display: inline-flex; align-items: center; gap: .5rem; font-weight: 700; }
+.dash tr.store-row td { font-weight: 700; background: var(--chip); }
+.dash tr.store-row td .sub { font-weight: 400; }
+.dash tr.plat-row td:first-child { padding-left: 1.75rem; }
+.dash .plat-name { display: inline-flex; align-items: center; gap: .5rem; }
+.dash .pick[disabled] { opacity: .55; cursor: default; }
+.dash .pick[disabled]:hover { background: transparent; }
+.dash p.skipped { margin: -.5rem 0 1rem; font-size: .875rem; color: var(--muted); }
 .dash .sw { width: .75rem; height: .75rem; border-radius: 3px; flex: none; }
 .dash .more { margin-top: .75rem; }
 
