@@ -107,7 +107,7 @@ svg.i { width: 22px; height: 22px; fill: currentColor; flex: none; }
 /* ---------- board ---------- */
 .body { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .board { display: grid; grid-template-columns: 1fr; gap: 8px; padding: 4px 8px 24px; }
-.board.wide { grid-template-columns: repeat(3, 1fr); align-items: start; }
+.board.wide { grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: start; }
 .colhead { display: flex; align-items: center; padding: 8px 4px; font-weight: 700; font-size: 16px; gap: 8px; }
 .colhead .n { color: var(--muted); } .colhead .old { margin-left: auto; font-weight: 400; font-size: 13px; color: var(--muted); }
 .col { display: flex; flex-direction: column; gap: 12px; }
@@ -323,3 +323,13 @@ html[data-theme="light"] .driver.pickedup .dtimer { background: var(--ink-dark);
 .grid-cards.compact .btn.block, .histlist.compact .btn.block, .trow-side .btn.block { min-height: 40px; font-size: 15px; }
 .btn.small { min-height: 36px; font-size: 14px; }
 @media (max-width: 600px) { .btn { min-height: 40px; font-size: 15px; padding: 0 12px; } }
+
+/* build 12: the app's duplicate look, the print line, the long id */
+.ticket.dup { box-shadow: 0 0 0 2px var(--danger) inset; }
+.dupbox { margin-top: 8px; padding: 8px 12px; border-radius: 8px; background: var(--attn-bg); border-left: 4px solid var(--danger); }
+.dupbox .dt { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; } .dupbox .m { font-size: 13px; margin-top: 4px; color: var(--muted); }
+.badge.ring { background: #ffd54f; color: #111; }
+.pstate { display: flex; gap: 6px; align-items: center; margin-top: 8px; font-size: 13px; color: var(--muted); }
+.pstate svg { width: 14px; height: 14px; flex: none; fill: currentColor; } .pstate.bad { color: var(--danger); font-weight: 700; }
+.sub.lid { font-size: 13px; margin-top: 2px; word-break: break-all; }
+.btn:disabled { opacity: .55; cursor: not-allowed; }

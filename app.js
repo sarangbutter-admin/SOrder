@@ -44,7 +44,9 @@
 
   // ------------------------------------------------------------------ icons (Material paths)
   const PATH = {
+    chart: 'M5 9.2h3V19H5V9.2zM10.6 5h2.8v14h-2.8V5zm5.6 8H19v6h-2.8v-6z',
     menu: 'M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z',
+    timer: 'M15 1H9v2h6V1zm-4 13h2V8h-2v6zm8.03-6.61 1.42-1.42c-.43-.51-.9-.99-1.41-1.41l-1.42 1.42A8.96 8.96 0 0 0 12 4c-4.97 0-9 4.03-9 9s4.02 9 9 9 9-4.03 9-9c0-2.12-.74-4.07-1.97-5.61zM12 20c-3.87 0-7-3.13-7-7s3.13-7 7-7 7 3.13 7 7-3.13 7-7 7z',
     search: 'M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z',
     close: 'M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z',
     refresh: 'M17.65 6.35C16.2 4.9 14.21 4 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08c-.82 2.33-3.04 4-5.65 4-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z',
@@ -129,7 +131,7 @@
       createdAt: t0 - min(ageMin), updatedAt: t0 - min(ageMin),
     }, extra));
     let orders = [
-      base('1', 'a', 'A-4821', 'Budi Santoso', 3, [[2, 'Fudgy Brownies', 'no nuts'], [1, 'Iced Latte', 'less sugar, no ice']], { prepMinutes: 15 }),
+      base('1', 'a', 'A-4821', 'Budi Santoso', 3, [[2, 'Fudgy Brownies', 'no nuts'], [1, 'Iced Latte', 'less sugar, no ice']], { prepMinutes: 15, longId: 'A-8XKQ2LMPZ9', detailsReadAt: t0 - min(2) }),
       base('2', 'b', 'B-7782', 'Siti', 12, [[1, 'Butter Croissant'], [2, 'Kopi Susu']], { note: 'please call on arrival' }),
       base('h', 'c', 'GF-201', 'Andi', 4, [[2, 'Nasi Goreng'], [1, 'Es Teh']], { stage: 'HOLD', stageAt: t0 - 190000 }),
       base('f', 'c', 'GF-198', 'Rina', 9, [[1, 'Mie Ayam']], { acknowledged: true, status: 'ACCEPTED', prepMinutes: 10, acceptedAt: t0 - min(6), stage: 'FINDING', stageAt: t0 - 130000 }),
@@ -139,6 +141,12 @@
       base('g', 'c', 'GF-123', 'Dewi', 40, [[3, 'Nasi Goreng', 'extra spicy'], [1, 'Es Teh']], { acknowledged: true, status: 'ACCEPTED', pin: '4821', prepMinutes: 15, acceptedAt: t0 - min(13.5) }),
       base('p', 'c', 'GF-210', 'Mira', 6, [[1, 'Nasi Goreng']], { acknowledged: true, status: 'ACCEPTED', prepMinutes: 10, acceptedAt: t0 - min(2), foundInApp: true }),
       base('d', 'a', 'A-4801', 'Rina', 25, [[4, 'Cookie box']], { acknowledged: true, status: 'READY', stage: 'ARRIVED', stageAt: t0 - 240000, updatedAt: t0 - min(5) }),
+      // build 12 demo: a DUPLICATED pair, a ticket whose Ready did not find its card, Out for delivery / Delivered, a test order, print lines
+      base('dup', 'a', 'A-4821', 'Budi Santoso', 1, [[2, 'Fudgy Brownies', 'no nuts'], [1, 'Iced Latte', 'less sugar, no ice']], { duplicateOf: 'A-4821', duplicateAt: t0 - min(1), longId: 'A-8XKQ2LMPZ9' }),
+      base('nf', 'a', 'A-4790', 'Lina', 22, [[1, 'Salt Bread']], { acknowledged: true, status: 'ACCEPTED', prepMinutes: 15, acceptedAt: t0 - min(20), longId: 'A-7HZQ1KMW3P', attention: 'Ready: GrabFood order not found: #A-4790 is not in Preparing or Ready. Tap FIND READY CARD to look in History and Cancelled, or check the app and Retry', printCount: 1, printState: 'Printed 14:02 · Kitchen printer' }),
+      base('o1', 'b', 'B-7701', 'Agus', 30, [[2, 'Kopi Susu']], { acknowledged: true, status: 'OUT_FOR_DELIVERY', stage: 'PICKED_UP', pickedUpAt: t0 - min(6), updatedAt: t0 - min(6), driverName: 'Mas Dedi', printState: 'Not printed: no printer station takes this order' }),
+      base('o2', 'a', 'A-4760', 'Wati', 50, [[1, 'Cookie box']], { acknowledged: true, status: 'DELIVERED', deliveryConfirmed: true, pickedUpAt: t0 - min(10), updatedAt: t0 - min(2) }),
+      base('ts', 'c', 'T-1001', 'Test customer', 2, [[1, 'Es Teh']], { isTest: true, pin: '1111', detailsReadAt: t0 - min(1) }),
       base('y1', 'a', 'A-4700', 'Eko', 60 * 26, [[1, 'Chocolate Cake Slice']], { acknowledged: true, status: 'DELIVERED', updatedAt: t0 - 3600000 * 25 }),
     ];
     let holdLifted = false; let n = 0;
@@ -156,7 +164,7 @@
         return {
           now, name: 'Demo kitchen', user: '', role: 'ADMIN', orders: JSON.parse(JSON.stringify(orders)), stores,
           status: { stores: { a: { state: 'ONLINE', at: now }, b: { state: 'OFFLINE', at: now - 20000 }, c: { state: 'WARNING', at: now - 5000, sticky: true } }, refreshed: { a: now - 25000 } },
-          printer: 'CONNECTED', settings: { warnMin: 10, lateMin: 20, theme: 'DARK', bg: '', text: '', button: '', font: 'DEFAULT' },
+          printer: 'CONNECTED', settings: { warnMin: 10, lateMin: 20, theme: 'DARK', bg: '', text: '', button: '', font: 'DEFAULT', acceptWaitSec: 20, newTabAfterSec: 5, deliveryMin: 15 },
         };
       },
       async act(action, id, arg) {
@@ -171,6 +179,9 @@
         else if (action === 'refreshOrder' && o) { o.refreshCount = (o.refreshCount || 0) + 1; o.activity = 'Refresh requested'; o.activityAt = now; setTimeout(() => { o.activity = ''; o.refreshResult = 'Refreshed ' + new Date().toTimeString().slice(0, 5) + ': no change'; o.refreshResultAt = Date.now(); }, 1500); }
         else if (action === 'gotit' && o) o.cancelOpen = false;
         else if (action === 'startpin' && o) o.pinWait = false;
+        else if (action === 'removeDuplicate' && o) Object.assign(o, { status: 'DELIVERED', dupSeenAt: o.dupSeenAt || now, updatedAt: now });
+        else if (action === 'notDuplicate' && o) Object.assign(o, { duplicateOf: '', duplicateAt: 0, dupSeenAt: o.dupSeenAt || now, updatedAt: now });
+        else if (action === 'findReady' && o) { o.activity = 'Find ready card: looking in History and Cancelled'; o.activityAt = now; }
         else if (action === 'delete') orders = orders.filter((x) => x.id !== id);
         else if (action === 'deleteMany') { const ids = (arg || '').split(','); orders = orders.filter((x) => ids.indexOf(x.id) < 0); }
         else if (action === 'addTest') {
@@ -191,13 +202,72 @@
     if (st) { name = st.name; color = st.color; } else if (o.storeName) { name = o.storeName; color = o.storeColor || p.color; }
     return { name, color: hex6(color), title: p.label.toUpperCase() + (name ? ' · ' + name : '') };
   }
+  // build 12: the same board rules as the app (KdsRules, DuplicatePair, MissingTicket), so the web screen and the KDS phone agree
+  const startOfDay = (t) => { const d = new Date(t); d.setHours(0, 0, 0, 0); return d.getTime(); };
+  const finished = (o) => o.status === 'DELIVERED' || o.status === 'CANCELLED';
+  const isDup = (o) => o.duplicateAt > 0 && !finished(o);
+  // build OD: the Delivery tab follows the KDS setting "Out for delivery: Delivered, then leaves the Delivery tab" (minutes after pickup)
+  const outSince = (o) => o.pickedUpAt > 0 ? o.pickedUpAt : (o.stage === 'PICKED_UP' && o.stageAt > 0 ? o.stageAt : (o.updatedAt || 0));
+  function inDelivery(o, t) {
+    if (o.status === 'OUT_FOR_DELIVERY') return true;
+    const m = +(((S.data && S.data.settings) || {}).deliveryMin || 0);
+    return o.status === 'DELIVERED' && (o.deliveryConfirmed || o.pickedUpAt > 0 || o.stage === 'PICKED_UP') && m > 0 && t - outSince(o) < m * 60000;
+  }
   function colOf(o, now) {
     if (o.status === 'CANCELLED' && o.cancelOpen) return 'NEW'; // stays on the board, red, until GOT IT
+    if (inDelivery(o, now)) return 'DELIVERY';
     if (o.status === 'CANCELLED' || o.status === 'DELIVERED') return null;
-    if (o.status === 'READY' || o.status === 'OUT_FOR_DELIVERY') return now - o.updatedAt < 2 * 3600000 ? 'READY' : null;
+    if (o.status === 'READY') return now - o.updatedAt < 2 * 3600000 ? 'READY' : null;
     return o.acknowledged ? 'ACCEPTED' : 'NEW';
   }
-  const COLS = [['NEW', 'New', 'No new orders'], ['ACCEPTED', 'Accepted', 'Nothing being prepared'], ['READY', 'Ready', 'Nothing ready']];
+  const COLS = [['NEW', 'New', 'No new orders'], ['ACCEPTED', 'Accepted', 'Nothing being prepared'], ['READY', 'Ready', 'Nothing ready'], ['DELIVERY', 'Delivery', 'Nothing out for delivery']];
+  const listedQty = (o) => (o.items || []).reduce((n, i) => n + Math.max(1, i.qty || 1), 0);
+  const detailsComplete = (o) => !!(o.orderNo && o.customerName && (o.items || []).length && !(o.itemCount > 0 && listedQty(o) < o.itemCount) && o.detailsReadAt > 0);
+  const missingPinHold = (o) => o.platform === 'gofood' && !o.pin && !o.selfPickup && !isHistory(o) && o.status !== 'OUT_FOR_DELIVERY' && !isDup(o);
+  /** ACCEPT ALL takes only these: complete details; never a duplicate, held, cancelled or missing-PIN ticket (KdsRules.acceptable). */
+  const acceptable = (o) => !o.acknowledged && !isHistory(o) && !isDup(o) && o.stage !== 'HOLD' && !o.cancelOpen && !missingPinHold(o) && detailsComplete(o);
+  /** When a single ACCEPT on an incomplete ticket may be pressed (KdsRules.acceptWaitLeft); 0 = now. */
+  // accept countdown (AcceptClock): the merchant app's own clock, until the app proves the Accept (Rhea's proven Accept, a prep timer, a later status)
+  const acceptProof = (o) => !!(o.autoAccepted || o.deadline > 0 || o.appAcceptedAt > 0 || ['READY', 'OUT_FOR_DELIVERY', 'DELIVERED'].indexOf(o.status) >= 0);
+  const acceptClockOn = (o) => o.acceptBy > 0 && !isHistory(o) && !o.isTest && !acceptProof(o);
+  const acceptAt = (o) => {
+    const w = +((S.data.settings || {}).acceptWaitSec || 0);
+    if (!(w > 0) || detailsComplete(o)) return 0;
+    const own = o.createdAt + w * 1000;
+    return acceptClockOn(o) ? Math.min(own, o.acceptBy - 30000) : own; // never past the merchant's clock (30 s before it runs out)
+  };
+  function acceptClockHTML(o) {
+    if (!acceptClockOn(o)) return '';
+    return '<div class="pstate aclock" data-kind="aclock" data-by="' + o.acceptBy + '" data-app="' + esc((PLAT[o.platform] || {}).label || 'the app') + '">' + icon('timer') + '<span></span></div>';
+  }
+  const readyNotFound = (o) => (o.platform === 'grab' && ((o.attention || '').indexOf('Ready: GrabFood order not found') === 0 || ((o.attention || '').indexOf('Order not found in the GrabFood app: #') === 0 && (o.attention || '').indexOf('is not in Preparing or Ready') >= 0))) || (o.attention || '').indexOf('Ready: order not found in the') === 0;
+  const longIdOf = (o) => o.platform === 'gofood' ? (/^F-/i.test(o.orderNo || '') ? o.orderNo : '') : (o.longId || '');
+  const longLabel = (p) => p === 'grab' ? 'Booking ID' : p === 'shopee' ? 'Order ID' : 'Order';
+  const sameNo = (a, b) => String(a || '').replace(/^#/, '').trim().toLowerCase() === String(b || '').replace(/^#/, '').trim().toLowerCase();
+  /** The original of a DUPLICATED ticket: today first, an open one first, the newest (DuplicatePair.originalOf). */
+  function originalOf(d) {
+    if (!isDup(d)) return null;
+    const no = d.duplicateOf || d.orderNo, sod = startOfDay(now());
+    return (S.data.orders || []).filter((o) => o.id !== d.id && o.platform === d.platform && !isDup(o) && sameNo(o.orderNo, no))
+      .sort((a, b) => ((b.createdAt >= sod) - (a.createdAt >= sod)) || (finished(a) - finished(b)) || b.createdAt - a.createdAt)[0] || null;
+  }
+  function tabWord(o) { const c = colOf(o, now()); return c ? COLS.find((x) => x[0] === c)[1] : o.status === 'CANCELLED' ? 'Cancelled' : 'History'; }
+  function dupHTML(o) {
+    if (!isDup(o)) return '';
+    const orig = originalOf(o), a = longIdOf(o), b = orig ? longIdOf(orig) : '', lbl = longLabel(o.platform);
+    const proven = !!(a && b && a.toLowerCase() === b.toLowerCase());
+    const line = proven ? 'Proven: same ' + lbl + ' ' + a : (a && b) ? '' : 'Not proven yet: the ' + lbl + ' is read from the card';
+    return '<div class="dupbox"><div class="dt"><span class="badge bad">DUPLICATED</span>' + (o.dupSeenAt > 0 ? '' : '<span class="badge ring">RINGING</span>') + '<b>' + (proven ? 'DUPLICATE (proven)' : 'POSSIBLE DUPLICATE') + '</b></div>' +
+      (orig ? '<div class="m">of #' + esc(orig.orderNo || '-') + ' in ' + esc(tabWord(orig)) + ' (' + esc(({ NEW: 'not accepted', ACCEPTED: 'preparing' })[orig.status] || statusLabel(orig)) + ', ' + ageText(now() - orig.createdAt) + ')</div>' : '') +
+      (line ? '<div class="m">' + esc(line) + '</div>' : '') + '<div class="m">Refresh to check, then decide below.</div></div>';
+  }
+  function printLineHTML(o) {
+    if (o.lastPrintError) return '<div class="perr"><b>Print failed</b> <button class="ydet" data-act="perr" data-id="' + esc(o.id) + '">' + (S.perr && S.perr[o.id] ? 'hide' : 'details') + '</button>' + (S.perr && S.perr[o.id] ? '<div class="m">' + esc(o.lastPrintError) + '</div>' : '') + '</div>';
+    const t = o.printState || (o.phonePrint ? 'Order phone: ' + o.phonePrint : '');
+    if (!t) return '';
+    const u = t.replace(/^Order phone: /, ''), bad = u.indexOf('Print failed') === 0 || (u.indexOf('Not printed') === 0 && u.indexOf('DUPLICATED') < 0 && u.indexOf('finished') < 0);
+    return '<div class="pstate' + (bad ? ' bad' : '') + '">' + icon('printer') + '<span>' + esc(t) + '</span></div>';
+  }
   const canDelete = () => { const r = S.data && S.data.role; return r === 'OPEN' || r === 'MANAGER' || r === 'ADMIN'; };
   const unacked = () => (S.data ? S.data.orders.filter((o) => !o.acknowledged && !isHistory(o)) : []);
   const now = () => (S.data ? S.data.now + (Date.now() - S.fetchedAt) : Date.now());
@@ -309,7 +379,7 @@
     return '<div class="alarm" style="background:' + bg + ';color:' + fg + '" role="alert"><div class="grow">' +
       (same ? '<div class="t1">' + esc(l.title) + '</div>' : '') +
       '<div class="t2">' + (w.length > 1 ? w.length + ' new orders' : 'New order') + (holdOnly ? ', on hold: don\'t prepare yet' : '') + '</div></div>' +
-      '<button class="btn" style="background:' + fg + ';color:' + bg + '" data-act="acceptAll">ACCEPT ALL</button></div>';
+      (w.some(acceptable) ? '<button class="btn" style="background:' + fg + ';color:' + bg + '" data-act="acceptAll">ACCEPT ALL</button>' : '') + '</div>';
   }
 
   function armedBtn(key, cls, label, armedLabel, attrs) {
@@ -373,6 +443,7 @@
     if (!col && o.driverStatus === 'ARRIVED' && o.status !== 'OUT_FOR_DELIVERY' && o.status !== 'DELIVERED' && o.status !== 'CANCELLED' && o.stage !== 'PICKED_UP') chips.push('<span class="badge ok">Driver arrived</span>');
     // found on the merchant app's own list without a notification: it may be a second copy of an order already cooked (the label says the same)
     if (o.foundInApp) chips.push('<span class="badge bad attn-dup">ATTENTION · POSSIBLE DUPLICATED</span>');
+    if (o.isTest) chips.push('<span class="badge grey">TEST · no merchant job</span>');
     if (o.autoAccepted) chips.push('<span class="badge purple">Auto-accepted</span>');
     if (o.selfPickup) chips.push('<span class="badge teal">Self pickup</span>');
     if (o.pinWait && !o.pin && !pinHold) chips.push(o.platform === 'gofood' ? '<span class="badge bad">WAITING PIN</span>' : '<span class="badge grey">Reading details…</span>');
@@ -384,8 +455,17 @@
     if (st.cancelled) return '<button class="btn gotit block" data-act="gotit" data-id="' + esc(o.id) + '">GOT IT</button>';
     if (st.hold && col === 'ACCEPTED') return '<button class="btn holdbtn block" disabled>HOLD</button>' + (st.pinHold ? '<button class="textbtn block" style="width:100%" data-act="startpin" data-id="' + esc(o.id) + '">Start anyway (no PIN)</button>' : '');
     if (st.hold && col === 'NEW') return '<button class="btn holdbtn block" disabled>HOLD</button><button class="textbtn block" style="width:100%" data-act="accept" data-id="' + esc(o.id) + '">Accept anyway</button>';
-    if (col === 'NEW') return '<button class="btn accept block" data-act="accept" data-id="' + esc(o.id) + '">ACCEPT</button>';
-    if (col === 'ACCEPTED') return armedBtn('ready:' + o.id, 'btn ready block', 'READY', 'TAP AGAIN: READY', 'data-id="' + esc(o.id) + '" data-do="ready"');
+    if (isDup(o)) return armedBtn('rmdup:' + o.id, 'btn line block', 'Remove duplicate', 'Tap again: remove', 'data-id="' + esc(o.id) + '" data-do="removeDuplicate"') +
+      armedBtn('keep:' + o.id, 'btn line block', 'Not a duplicate', 'TAP AGAIN: NOT A DUPLICATE', 'data-id="' + esc(o.id) + '" data-do="notDuplicate"');
+    if (col === 'NEW') {
+      const at = acceptAt(o);
+      if (at > now()) return '<button class="btn accept block" data-act="accept" data-id="' + esc(o.id) + '" data-kind="acceptwait" data-at="' + at + '" disabled>ACCEPT IN ' + clock(at - now()) + '</button>';
+      return '<button class="btn accept block" data-act="accept" data-id="' + esc(o.id) + '">ACCEPT</button>';
+    }
+    if (col === 'ACCEPTED') return (readyNotFound(o) ? armedBtn('findready:' + o.id, 'btn line block', 'FIND READY CARD', 'TAP AGAIN: FIND CARD', 'data-id="' + esc(o.id) + '" data-do="findReady"') : '') +
+      armedBtn('ready:' + o.id, 'btn ready block', 'READY', 'TAP AGAIN: READY', 'data-id="' + esc(o.id) + '" data-do="ready"');
+    if (col === 'DELIVERY') return o.status === 'OUT_FOR_DELIVERY' ? '<div class="actions two"><button class="btn line" data-act="undo" data-id="' + esc(o.id) + '">Undo</button><button class="btn done" data-act="done" data-id="' + esc(o.id) + '">DONE</button></div>'
+      : '<button class="btn line block" data-act="undo" data-id="' + esc(o.id) + '">Undo</button>';
     if (col === 'READY') return '<div class="actions two"><button class="btn line" data-act="undo" data-id="' + esc(o.id) + '">Undo</button><button class="btn done" data-act="done" data-id="' + esc(o.id) + '">DONE</button></div>';
     return '<button class="btn line block" style="min-height:52px;font-size:16px" data-act="undo" data-id="' + esc(o.id) + '">Undo</button>';
   }
@@ -401,12 +481,13 @@
     const st = ticketState(o, col);
     const items = ticketItemsHTML(o);
     const main = ticketActionsHTML(o, col, st);
-    return '<article class="ticket' + (col === 'NEW' ? ' new' : '') + (st.hold ? ' onhold' : '') + (st.cancelled ? ' cancelled' : '') + '" style="--sc:' + l.color + '" data-id="' + esc(o.id) + '">' +
+    return '<article class="ticket' + (col === 'NEW' ? ' new' : '') + (st.hold ? ' onhold' : '') + (st.cancelled ? ' cancelled' : '') + (isDup(o) ? ' dup' : '') + '" style="--sc:' + l.color + '" data-id="' + esc(o.id) + '">' +
       '<div class="tband" style="background:' + l.color + ';color:' + onColor(l.color) + '"><span class="ttl">' + esc(l.title) + '</span>' + (o.sourceName ? '<span class="src">' + esc(o.sourceName) + '</span>' : '') + '<button class="rfo" data-act="refreshOrder" data-id="' + esc(o.id) + '" aria-label="Refresh this order, ' + (o.refreshCount || 0) + ' used" style="color:' + onColor(l.color) + '">' + icon('refresh') + '</button></div>' +
       ((o.refreshResult && now() - (o.refreshResultAt || 0) < 30000) ? '<div class="act">' + esc(o.refreshResult) + '</div>' : '') +
       ((o.activity && now() - (o.activityAt || 0) < 90000) ? '<div class="act"><span class="spin"></span>' + esc(o.activity) + '…</div>' : '') +
       '<div class="tbody"><div class="row"><div class="no">#' + esc(o.orderNo || '-') + '</div><div class="age mono" data-kind="age" data-since="' + o.createdAt + '" data-work="' + (col === 'NEW' || col === 'ACCEPTED' ? 1 : 0) + '"></div></div>' +
       '<div class="sub">' + esc(o.customerName || 'Customer') + ' · ' + o.itemCount + ' items' + ((o.itemCount > 0 && (o.items || []).length && (o.items || []).reduce((n, i) => n + Math.max(1, i.qty || 1), 0) < o.itemCount) ? ' (only ' + (o.items || []).reduce((n, i) => n + Math.max(1, i.qty || 1), 0) + ' listed)' : '') + '</div>' +
+      (o.platform !== 'gofood' && o.longId ? '<div class="sub lid mono">' + longLabel(o.platform) + ' ' + esc(o.longId) + '</div>' : '') + dupHTML(o) +
       (st.cancelled ? '<div class="cxl"><b>CANCELLED</b>' + (o.cancelReason ? '<div>Why: ' + esc(o.cancelReason) + '</div>' : '') + '<div class="m">Check the ' + esc((PLAT[o.platform] || {}).label || '') + ' app. Stop preparing this order.</div></div>'
         : prepHTML(o, col, st.pinHold) + driverHTML(o, col)) +
       (o.pin ? '<div class="pinrow">PIN<span class="pin mono">' + esc(o.pin) + '</span></div>' : '') +
@@ -414,7 +495,7 @@
       (o.note ? '<div class="note order">Order note: ' + esc(o.note) + '</div>' : '') + '</div>' +
       ticketChipsHTML(o, col, st.pinHold) +
       (!st.cancelled && o.status === 'CANCELLED' && o.cancelReason ? '<div class="cxl-reason">Reason: ' + esc(o.cancelReason) + '</div>' : '') +
-      (o.lastPrintError ? '<div class="perr"><b>Print failed</b> <button class="ydet" data-act="perr" data-id="' + esc(o.id) + '">' + (S.perr && S.perr[o.id] ? 'hide' : 'details') + '</button>' + (S.perr && S.perr[o.id] ? '<div class="m">' + esc(o.lastPrintError) + '</div>' : '') + '</div>' : '') +
+      acceptClockHTML(o) + printLineHTML(o) +
       (o.attention ? '<div class="attn">' + icon('warn') + '<div class="t"><b>Needs attention</b><span class="m">' + esc(o.attention) + '. Finish it on the order phone.</span></div><button class="textbtn" data-act="retry" data-id="' + esc(o.id) + '">Retry</button><button class="textbtn" data-act="dismiss" data-id="' + esc(o.id) + '">Dismiss</button></div>' : '') +
       '<div class="actions">' + main + '</div>' +
       '<div class="more"><button class="textbtn" data-act="print" data-id="' + esc(o.id) + '">' + (o.printCount > 0 ? 'Reprint' : 'Print') + '</button><span class="grow"></span>' +
@@ -443,7 +524,7 @@
           '</div>' +
           (!exp && summary ? '<div class="trow-sum">' + esc(summary) + '</div>' : '') +
           (st.cancelled ? '<div class="cxl"><b>CANCELLED</b>' + (o.cancelReason ? '<div>Why: ' + esc(o.cancelReason) + '</div>' : '') + '</div>' : prepHTML(o, col, st.pinHold) + driverHTML(o, col)) +
-          ticketChipsHTML(o, col, st.pinHold) +
+          ticketChipsHTML(o, col, st.pinHold) + dupHTML(o) +
           (!st.cancelled && o.status === 'CANCELLED' && o.cancelReason ? '<div class="cxl-reason">Reason: ' + esc(o.cancelReason) + '</div>' : '') +
         '</div>' +
         '<div class="trow-side">' +
@@ -454,7 +535,7 @@
         (exp ? 'Hide details' : 'Tap here') + icon(exp ? 'chevUp' : 'chevDown') + '</button></div>' +
       ((o.refreshResult && now() - (o.refreshResultAt || 0) < 30000) ? '<div class="act">' + esc(o.refreshResult) + '</div>' : '') +
       ((o.activity && now() - (o.activityAt || 0) < 90000) ? '<div class="act"><span class="spin"></span>' + esc(o.activity) + '…</div>' : '') +
-      (o.lastPrintError ? '<div class="perr"><b>Print failed</b> <button class="ydet" data-act="perr" data-id="' + esc(o.id) + '">' + (S.perr && S.perr[o.id] ? 'hide' : 'details') + '</button>' + (S.perr && S.perr[o.id] ? '<div class="m">' + esc(o.lastPrintError) + '</div>' : '') + '</div>' : '') +
+      acceptClockHTML(o) + printLineHTML(o) +
       (o.attention ? '<div class="attn">' + icon('warn') + '<div class="t"><b>Needs attention</b><span class="m">' + esc(o.attention) + '. Finish it on the order phone.</span></div><button class="textbtn" data-act="retry" data-id="' + esc(o.id) + '">Retry</button><button class="textbtn" data-act="dismiss" data-id="' + esc(o.id) + '">Dismiss</button></div>' : '') +
       (exp ? '<div class="trow-exp"><div class="items">' + (items || '<div class="noitems">Items not read yet. Open the order in the merchant app and they will appear.</div>') +
         (o.note ? '<div class="note order">Order note: ' + esc(o.note) + '</div>' : '') + '</div>' +
@@ -476,12 +557,16 @@
     const wide = window.matchMedia('(min-width: 900px)').matches;
     const compact = window.matchMedia('(max-width: 599px)').matches;
     const orders = S.data.orders.filter((o) => (!S.filter || o.storeId === S.filter) && matchQ(o));
-    const by = { NEW: [], ACCEPTED: [], READY: [] };
+    const by = { NEW: [], ACCEPTED: [], READY: [], DELIVERY: [] };
     orders.forEach((o) => { const c = colOf(o, t); if (c) by[c].push(o); });
-    by.NEW.sort((a, b) => (b.cancelOpen ? 1 : 0) - (a.cancelOpen ? 1 : 0) || a.createdAt - b.createdAt); by.ACCEPTED.sort((a, b) => a.createdAt - b.createdAt); by.READY.sort((a, b) => b.updatedAt - a.updatedAt);
+    // a DUPLICATED pair (the duplicate and its original) is pinned on top, as on the KDS phone
+    const pairIds = {}; (S.data.orders || []).filter(isDup).forEach((d) => { pairIds[d.id] = 1; const og = originalOf(d); if (og) pairIds[og.id] = 1; });
+    const pin = (a, b) => (pairIds[b.id] ? 1 : 0) - (pairIds[a.id] ? 1 : 0);
+    by.NEW.sort((a, b) => (b.cancelOpen ? 1 : 0) - (a.cancelOpen ? 1 : 0) || pin(a, b) || a.createdAt - b.createdAt); by.ACCEPTED.sort((a, b) => pin(a, b) || a.createdAt - b.createdAt); by.READY.sort((a, b) => pin(a, b) || b.updatedAt - a.updatedAt);
+    by.DELIVERY.sort((a, b) => ((a.status === 'OUT_FOR_DELIVERY' ? 0 : 1) - (b.status === 'OUT_FOR_DELIVERY' ? 0 : 1)) || ((b.pickedUpAt || b.updatedAt) - (a.pickedUpAt || a.updatedAt)));
 
     if (S.layout === 'list') {
-      const all = by.NEW.map((o) => [o, 'NEW']).concat(by.ACCEPTED.map((o) => [o, 'ACCEPTED'])).concat(by.READY.map((o) => [o, 'READY']));
+      const all = by.NEW.map((o) => [o, 'NEW']).concat(by.ACCEPTED.map((o) => [o, 'ACCEPTED'])).concat(by.READY.map((o) => [o, 'READY'])).concat(by.DELIVERY.map((o) => [o, 'DELIVERY']));
       const listTabs = [['ALL', 'All', 'No active orders', all]].concat(COLS.map(([k, lbl, emp]) => [k, lbl, emp, by[k].map((o) => [o, k])]));
       const idx = Math.min(S.listTab || 0, listTabs.length - 1);
       const cur = listTabs[idx];
@@ -492,13 +577,13 @@
     const col = (c, label, empty, cls) => '<div class="col ' + (cls || '') + '">' + (by[c.k].length ? by[c.k].map((o) => ticketHTML(o, c.k)).join('') : '<div class="empty">' + esc(empty) + '</div>') + '</div>';
     if (wide) {
       return '<div class="board wide">' + COLS.map(([k, label, empty]) => {
-        const list = by[k]; const oldest = list.length && k !== 'READY' ? '<span class="old">oldest <span data-kind="oldest" data-since="' + Math.min.apply(null, list.map((o) => o.createdAt)) + '"></span></span>' : '';
+        const list = by[k]; const oldest = list.length && k !== 'READY' && k !== 'DELIVERY' ? '<span class="old">oldest <span data-kind="oldest" data-since="' + Math.min.apply(null, list.map((o) => o.createdAt)) + '"></span></span>' : '';
         return '<div><div class="colhead">' + label + '<span class="n">' + list.length + '</span>' + oldest + '</div>' + col({ k }, label, empty, '') + '</div>';
       }).join('') + '</div>';
     }
-    const k = COLS[Math.min(S.tab, 2)][0];
+    const k = COLS[Math.min(S.tab, COLS.length - 1)][0];
     return '<div class="tabs" role="tablist">' + COLS.map(([ck, label], i) => '<button class="tab" role="tab" data-act="tab" data-arg="' + i + '" aria-selected="' + (S.tab === i) + '">' + label + ' (' + by[ck].length + ')</button>').join('') + '</div>' +
-      '<div class="board">' + col({ k }, '', COLS[Math.min(S.tab, 2)][2], 'grid-cards' + (compact ? ' compact' : '')) + '</div>';
+      '<div class="board">' + col({ k }, '', COLS[Math.min(S.tab, COLS.length - 1)][2], 'grid-cards' + (compact ? ' compact' : '')) + '</div>';
   }
 
   // ----- history
@@ -541,7 +626,9 @@
     const who = d.user ? d.user + ' · ' + ({ ADMIN: 'Admin (owner)', MANAGER: 'Manager', STAFF: 'Staff' }[d.role] || d.role) : (S.src.demo ? 'Demo, nothing here is real' : 'Kitchen screen');
     return '<div class="scrim" data-act="closemenu"></div><nav class="drawer" aria-label="Menu"><h2>Rhea</h2><div class="who">' + esc(who) + '</div><hr>' +
       item('view', 'board', 'Kitchen board', S.view === 'board', 'board') + item('view', 'history', 'History', S.view === 'history', 'history') +
-      item('layout', S.layout === 'list' ? 'grid' : 'list', S.layout === 'list' ? 'Switch to grid view' : 'Switch to list view') + '<hr>' +
+      item('layout', S.layout === 'list' ? 'grid' : 'list', S.layout === 'list' ? 'Switch to grid view' : 'Switch to list view') +
+      // build S2: the dashboard, for Managers and the owner (open when the KDS has no logins)
+      (S.src.live && canDelete() ? item('dashboard', 'chart', 'Dashboard') : '') + '<hr>' +
       item('sound', S.sound ? 'vol' : 'mute', S.sound ? 'Sound on (tap to mute)' : 'Turn sound on') +
       '<div class="volrow"><label for="vol">Alarm volume</label><input type="range" id="vol" min="10" max="100" step="10" value="' + Math.round(vol() * 100) + '"></div>' +
       item('testSound', 'vol', 'Test the alarm') +
@@ -647,6 +734,18 @@
       el.setAttribute('aria-label', lateNow ? 'Late by ' + clock(left) : clock(left) + ' left to prepare');
     });
     $$('[data-kind=hold]').forEach((el) => { el.textContent = clock(t - Number(el.dataset.since)); });
+    $$('[data-kind=aclock]').forEach((el) => {
+      const left = Number(el.dataset.by) - t, passed = left <= 0;
+      el.querySelector('span').textContent = passed ? 'Accept time passed: check ' + el.dataset.app : 'EXPIRES ' + clock(left);
+      el.classList.toggle('bad', passed || left < 60000);
+    });
+    $$('[data-kind=acceptwait]').forEach((el) => { const left = Number(el.dataset.at) - t; if (left > 0) el.textContent = 'ACCEPT IN ' + clock(left); else { el.textContent = 'ACCEPT'; el.disabled = false; el.removeAttribute('data-kind'); } });
+    // build 12: on the phone layout a new order opens the New tab once nobody touched the screen for N s (KdsRules.switchToNew)
+    const after = +(set.newTabAfterSec || 0);
+    if (after > 0 && S.layout !== 'list' && !window.matchMedia('(min-width: 900px)').matches) {
+      const newest = Math.max(0, ...(S.data.orders || []).filter((o) => colOf(o, t) === 'NEW').map((o) => o.createdAt));
+      if (newest > (S.lastSwitchFor || 0) && Date.now() - (S.lastTouch || 0) >= after * 1000) { S.lastSwitchFor = newest; if (S.tab !== 0) { S.tab = 0; delete cache.body; render(); } }
+    }
     $$('[data-kind=oldest]').forEach((el) => { el.textContent = ageText(t - Number(el.dataset.since)); });
     $$('[data-kind=pillage]').forEach((el) => { el.textContent = shortAge(t - Number(el.dataset.at)); });
     $$('[data-kind=driver]').forEach((el) => {
@@ -722,6 +821,8 @@
       const d = await S.src.state();
       S.fetchedAt = Date.now(); chimeIfHoldLifted(d.orders || []);
       S.data = d; S.connErr = ''; if (S.overlay === 'down') S.overlay = null;
+      // build S2: the dashboard sent a person here to log in: back to it once logged in as a Manager or the owner
+      if (params.get('then') === 'stats' && S.src.live && canDelete()) { location.replace('stats.html'); return; }
       render();
     } catch (e) {
       if (e.status === 401 && e.message === 'wrong code') { S.overlay = 'code'; S.overlayErr = LS.get('code') ? 'That code was not accepted' : ''; render(); return; }
@@ -747,7 +848,7 @@
   function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('show'), 2600); }
 
   // ------------------------------------------------------------------ events
-  document.addEventListener('pointerdown', () => { if (S.sound && !S.ready) { unlockAudio(); render(); } }, { passive: true });
+  document.addEventListener('pointerdown', () => { S.lastTouch = Date.now(); if (S.sound && !S.ready) { unlockAudio(); render(); } }, { passive: true });
   document.addEventListener('click', async (e) => {
     const el = e.target.closest('[data-act]'); if (!el) return;
     const a = el.dataset.act, id = el.dataset.id, arg = el.dataset.arg;
@@ -760,7 +861,7 @@
       case 'accept': case 'ready': case 'done': case 'undo': case 'dismiss': case 'acceptAll': case 'gotit': case 'startpin': case 'retry': return act(a, id, arg);
       case 'refreshOrder': { const o = (S.data.orders || []).find((x) => x.id === id); await act('refreshOrder', id, ''); return toast('Refresh sent for #' + ((o && o.orderNo) || '-')); }
       case 'print': await act('print', id); return toast('Sent to the KDS printer');
-      case 'refreshAll': if (activeTicket()) return toast(ACTIVE_MSG); await act('refresh', '', ''); return toast('Refresh sent to the order phones');
+      case 'refreshAll': if (activeTicket()) { await act('findNew', '', ''); return toast('Find new orders sent to the order phones (tickets are active: a full refresh waits)'); } await act('refresh', '', ''); return toast('Refresh sent to the order phones');
       case 'refreshStore': if (activeTicket()) return toast(ACTIVE_MSG); await act('refresh', '', arg); return toast('Refresh sent');
       case 'filter': S.filter = arg || ''; return render();
       case 'tab': S.tab = Number(arg); return render();
@@ -776,6 +877,7 @@
       case 'oppause': { const m = arg === 'today' ? ((() => { const d = new Date(); d.setHours(24, 0, 0, 0); return (d.getTime() - now()) / 60000; })()) : Number(arg); S.pauseUntil = m > 0 ? now() + m * 60000 : 0; S.opMenu = false; return render(); }
       case 'closemenu': S.menu = false; return render();
       case 'view': S.view = arg; S.menu = false; return render();
+      case 'dashboard': location.href = 'stats.html'; return;
       case 'sound': S.sound = !S.sound; LS.set('sound', S.sound ? '1' : '0'); if (S.sound) { unlockAudio(); setTimeout(() => { S.chime.currentTime = 0; S.chime.play().catch(() => {}); }, 120); } else if (S.alarm) { S.alarm.pause(); S.alarm.currentTime = 0; } S.menu = false; return render();
       case 'testSound': { S.sound = true; LS.set('sound', '1'); unlockAudio(); setTimeout(() => { S.alarm.currentTime = 0; S.alarm.play().catch(() => {}); setTimeout(() => { if (!unacked().length) { S.alarm.pause(); S.alarm.currentTime = 0; } }, 2600); }, 150); toast('Playing the alarm for a moment'); return render(); }
       case 'theme': { const cur = document.documentElement.getAttribute('data-theme'); S.themePref = cur === 'dark' ? 'LIGHT' : 'DARK'; LS.set('theme', S.themePref); S.menu = false; return render(); }

@@ -1,0 +1,14 @@
+{
+  "name": "Rhea Dashboard",
+  "short_name": "Dashboard",
+  "description": "Items sold, late %, driver and print times from your Rhea kitchen display.",
+  "start_url": "stats.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0e1013",
+  "theme_color": "#0e1013",
+  "icons": [
+    { "src": "icon-180.png", "sizes": "180x180", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}
