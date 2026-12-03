@@ -23,9 +23,11 @@ body.dash { font-size: 1rem; line-height: 1.45; }
 .dash .wrap { width: 100%; max-width: 1240px; margin: 0 auto; padding: calc(4px + var(--safe-top)) calc(16px + var(--safe-right)) calc(32px + var(--safe-bottom)) calc(16px + var(--safe-left)); }
 .dash .num { font-variant-numeric: tabular-nums; }
 
-/* top bar */
-.dash .bar-top { display: flex; align-items: center; gap: .25rem; position: sticky; top: 0; z-index: 5; background: var(--bg); margin: 0 -.5rem; padding: .25rem 0; }
-.dash .bar-top h1 { flex: 1; min-width: 0; margin: 0; font-size: 1.375rem; line-height: 1.2; }
+/* top bar (build D3: one slim row of small icons, 44px targets) */
+.dash .bar-top { display: flex; align-items: center; gap: .125rem; position: sticky; top: 0; z-index: 5; background: var(--bg); margin: 0 -.5rem; padding: .125rem 0; border-bottom: 1px solid var(--line); }
+.dash .bar-top .icon-btn { min-width: 44px; min-height: 44px; padding: 0 6px; color: var(--text); }
+.dash .bar-top .icon-btn svg { width: 1.375rem; height: 1.375rem; }
+.dash .bar-top h1 { flex: 1; min-width: 0; margin: 0 0 0 .25rem; font-size: 1.125rem; line-height: 1.2; }
 .dash .bar-top h1 small { display: block; font-size: .8125rem; font-weight: 400; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .dash a.icon-btn { color: var(--text); text-decoration: none; }
 .dash .spin svg { animation: dspin 1s linear infinite; }
@@ -33,16 +35,19 @@ body.dash { font-size: 1rem; line-height: 1.45; }
 @media (prefers-reduced-motion: reduce) { .dash .spin svg { animation: none; } }
 
 /* controls */
-.dash .controls { display: flex; flex-direction: column; gap: .5rem; margin: .5rem 0 1rem; }
+.dash .controls { display: flex; flex-direction: column; gap: .5rem; margin: .625rem 0 1rem; }
 .dash .row { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
 .dash .seg { display: inline-flex; flex-wrap: wrap; gap: .25rem; }
-.dash .pick { min-height: 44px; padding: 0 .875rem; border-radius: 22px; border: 1px solid var(--line); background: transparent; font-size: .9375rem; }
+/* build D3: slimmer pills (36px drawn), the tap area still 44px */
+.dash .pick { position: relative; min-height: 36px; padding: 0 .75rem; border-radius: 18px; border: 1px solid var(--line); background: transparent; font-size: .875rem; }
+.dash .pick::before { content: ""; position: absolute; left: 0; right: 0; top: -4px; bottom: -4px; }
+.dash .seg { row-gap: .5rem; }
 .dash .pick[aria-pressed="true"] { background: var(--main); color: var(--main-ink); border-color: var(--main); font-weight: 700; }
 .dash .pick:hover { background: var(--chip); }
 .dash .pick[aria-pressed="true"]:hover { background: var(--main); }
 .dash .pick .dot { display: inline-block; width: .625rem; height: .625rem; border-radius: 50%; margin-right: .375rem; vertical-align: .05em; }
 .dash label.field { display: inline-flex; align-items: center; gap: .375rem; font-size: .9375rem; color: var(--muted); }
-.dash select, .dash input[type="date"] { min-height: 44px; font: inherit; font-size: .9375rem; color: var(--text); background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 0 .625rem; max-width: 100%; }
+.dash select, .dash input[type="date"] { min-height: 40px; font: inherit; font-size: .9375rem; color: var(--text); background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 0 .625rem; max-width: 100%; }
 
 /* look panel */
 .dash details.look { border: 1px solid var(--line); border-radius: 14px; padding: 0 .875rem; margin-bottom: 1rem; background: var(--surface); }
@@ -177,6 +182,30 @@ html[data-themed][data-theme="light"] .dash details.look, html[data-themed][data
   border-color: transparent; box-shadow: 0 1px 2px rgba(43, 29, 22, .06), 0 8px 24px rgba(43, 29, 22, .07);
 }
 html[data-themed] .dash .chart rect { shape-rendering: geometricPrecision; }
+
+/* build D3: the menu (the kitchen screen's drawer, wider for the look and colours) */
+body.dash.locked { overflow: hidden; }
+.dash .drawer.dmenu { width: min(30rem, 92vw); padding: calc(4px + var(--safe-top)) 1rem calc(24px + var(--safe-bottom)) calc(1rem + var(--safe-left)); }
+.dash .dmenu-head { display: flex; align-items: center; justify-content: space-between; position: sticky; top: calc(-4px - var(--safe-top)); background: var(--surface); z-index: 1; margin: 0 -.5rem; padding: .25rem .5rem; }
+.dash .dmenu-head h2 { margin: 0; font-size: 1.25rem; }
+.dash .dmenu section.look { margin: .5rem 0 1rem; }
+.dash .dmenu section.look h3 { margin: 0 0 .5rem; font-size: 1rem; }
+.dash .dmenu details.look { background: var(--bg); }
+.dash .dmenu .arow { grid-template-columns: minmax(0, 1fr) auto; }
+.dash .dmenu .arow label { grid-column: 1 / -1; }
+.dash .dmenu .item-btn { display: flex; width: 100%; align-items: center; gap: .75rem; min-height: 48px; padding: 0 1rem; background: transparent; border: 0; border-radius: 24px; font: inherit; font-size: 1rem; color: var(--text); text-decoration: none; text-align: left; cursor: pointer; }
+.dash .dmenu .item-btn:hover { background: var(--chip); }
+.dash .dmenu .item-btn svg { width: 1.25rem; height: 1.25rem; flex: none; }
+
+/* build D3: the guide: a ring round one part, the rest dimmed, a short card beside it */
+#coach { position: fixed; inset: 0; z-index: 40; }
+#coach .coach-ring { position: fixed; border-radius: 14px; border: 3px solid var(--main); box-shadow: 0 0 0 200vmax rgba(0, 0, 0, .55); pointer-events: none; }
+#coach .coach-tip { position: fixed; width: min(20rem, calc(100vw - 16px)); background: var(--surface); color: var(--text); border: 1px solid var(--line); border-radius: 14px; padding: .875rem 1rem; box-shadow: 0 8px 24px rgba(0, 0, 0, .3); }
+#coach .coach-tip h2 { margin: 0 0 .25rem; font-size: 1.0625rem; }
+#coach .coach-tip p { margin: 0 0 .75rem; font-size: .9375rem; color: var(--text); }
+#coach .coach-row { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
+#coach .coach-row span { flex: 1; font-size: .875rem; color: var(--muted); }
+#coach .btnlink { min-height: 44px; }
 
 @media (max-width: 520px) {
   .dash .share-wrap { grid-template-columns: 1fr; justify-items: center; }

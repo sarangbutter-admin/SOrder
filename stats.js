@@ -25,6 +25,12 @@
     prep: 'M11 9H9V2H7v7H5V2H3v7c0 2.12 1.66 3.84 3.75 3.97V22h2.5v-9.03C11.34 12.84 13 11.12 13 9V2h-2v7zm5-3v8h2.5v8H21V2c-2.76 0-5 2.24-5 4z',
     bike: 'M15.5 5.5c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zM5 12c-2.8 0-5 2.2-5 5s2.2 5 5 5 5-2.2 5-5-2.2-5-5-5zm0 8.5c-1.9 0-3.5-1.6-3.5-3.5s1.6-3.5 3.5-3.5 3.5 1.6 3.5 3.5-1.6 3.5-3.5 3.5zm5.8-10l2.4-2.4.8.8c1.3 1.3 3 2.1 5.1 2.1V9c-1.5 0-2.7-.6-3.6-1.5l-1.9-1.9c-.5-.4-1-.6-1.6-.6s-1.1.2-1.4.6L7.8 8.4c-.4.4-.6.9-.6 1.4 0 .6.2 1.1.6 1.4L11 14v5h2v-6.2l-2.2-2.3zM19 12c-2.8 0-5 2.2-5 5s2.2 5 5 5 5-2.2 5-5-2.2-5-5-5zm0 8.5c-1.9 0-3.5-1.6-3.5-3.5s1.6-3.5 3.5-3.5 3.5 1.6 3.5 3.5-1.6 3.5-3.5 3.5z',
     print: 'M19 8H5c-1.66 0-3 1.34-3 3v6h4v4h12v-4h4v-6c0-1.66-1.34-3-3-3zm-3 11H8v-5h8v5zm3-7c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1zm-1-9H6v4h12V3z',
+    menu: 'M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z',
+    close: 'M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z',
+    moon: 'M12 3c-4.97 0-9 4.03-9 9s4.03 9 9 9 9-4.03 9-9c0-.46-.04-.92-.1-1.36-.98 1.37-2.58 2.26-4.4 2.26-2.98 0-5.4-2.42-5.4-5.4 0-1.81.89-3.42 2.26-4.4-.44-.06-.9-.1-1.36-.1z',
+    sun: 'M12 7c-2.76 0-5 2.24-5 5s2.24 5 5 5 5-2.24 5-5-2.24-5-5-5zM2 13h2c.55 0 1-.45 1-1s-.45-1-1-1H2c-.55 0-1 .45-1 1s.45 1 1 1zm18 0h2c.55 0 1-.45 1-1s-.45-1-1-1h-2c-.55 0-1 .45-1 1s.45 1 1 1zM11 2v2c0 .55.45 1 1 1s1-.45 1-1V2c0-.55-.45-1-1-1s-1 .45-1 1zm0 18v2c0 .55.45 1 1 1s1-.45 1-1v-2c0-.55-.45-1-1-1s-1 .45-1 1zM5.99 4.58a.996.996 0 0 0-1.41 0 .996.996 0 0 0 0 1.41l1.06 1.06c.39.39 1.03.39 1.41 0s.39-1.03 0-1.41L5.99 4.58zm12.37 12.37a.996.996 0 0 0-1.41 0 .996.996 0 0 0 0 1.41l1.06 1.06c.39.39 1.03.39 1.41 0a.996.996 0 0 0 0-1.41l-1.06-1.06zm1.06-10.96a.996.996 0 0 0 0-1.41.996.996 0 0 0-1.41 0l-1.06 1.06c-.39.39-.39 1.03 0 1.41s1.03.39 1.41 0l1.06-1.06zM7.05 18.36a.996.996 0 0 0 0-1.41.996.996 0 0 0-1.41 0l-1.06 1.06c-.39.39-.39 1.03 0 1.41s1.03.39 1.41 0l1.06-1.06z',
+    full: 'M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z',
+    exitFull: 'M5 16h3v3h2v-5H5v2zm3-8H5v2h5V5H8v3zm6 11h2v-3h3v-2h-5v5zm2-11V5h-2v5h5V8h-3z',
     refresh: 'M17.65 6.35A7.958 7.958 0 0 0 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0 1 12 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z',
   };
   const icon = (n) => '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="' + PATH[n] + '"/></svg>';
@@ -52,6 +58,7 @@
     data: null, err: null, loading: false, at: 0, prodAll: false,
     cmp: LS.get('dashCmp') || 'auto', prev: null, prevRange: null,
     edit: null, editMsg: '', saving: false, // build DT: the Colours editor
+    menu: false, // build D3: the menu (look, colours, the guide) is open
   };
   // ------------------------------------------------------------------ build DT: colour themes (saved on the KDS tablet, the same for every phone)
   const hexOk = (v) => /^#[0-9a-f]{6}$/i.test(v || '');
@@ -83,6 +90,17 @@
     const i = key && th.stores && th.stores[key] != null ? th.stores[key] : th.all;
     return th.themes[Math.max(0, Math.min(th.themes.length - 1, i | 0))];
   }
+  /**
+   * Build D3: dark or light picked with the sun / moon ('dark' / 'light'; unset = follow the theme). A store keeps its main and second colour;
+   * only the background changes (coffee or oat milk). A colour that would be faint there is deepened or lightened until it reads (3:1).
+   */
+  const modeNow = () => { const m = LS.get('dashMode'); return m === 'dark' || m === 'light' ? m : ''; };
+  function forMode(t, mode) {
+    if (!t || !mode || isDarkBg(t.bg) === (mode === 'dark')) return t;
+    const dark = mode === 'dark', bg = dark ? COFFEE : OAT, toward = dark ? '#FFFFFF' : '#000000';
+    const fit = (c) => { let x = c; for (let k = 1; k <= 10 && ratio(x, bg) < 3; k++) x = mix(toward, c, k / 10); return x; };
+    return Object.assign({}, t, { bg, main: fit(t.main), second: fit(t.second) });
+  }
   /** Chart colours, one per platform: the theme's main, second and a quiet third; the platforms' own colours on the plain look. */
   function pc(p) {
     if (!themed()) return PLAT[p].color;
@@ -93,10 +111,11 @@
     const r = document.documentElement;
     const t = LS.get('theme'); // shared with the kitchen screen
     let dark = t ? t !== 'LIGHT' : !(window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches);
+    if (modeNow()) dark = modeNow() === 'dark'; // build D3: the sun / moon wins on the plain look too
     VARS.forEach((v) => r.style.removeProperty(v));
     r.removeAttribute('data-themed');
     if (themed()) {
-      const pal = paletteOf(themeOf(S.store));
+      const pal = paletteOf(forMode(themeOf(S.store), modeNow()));
       VARS.forEach((v) => r.style.setProperty(v, pal[v]));
       dark = pal.dark; r.setAttribute('data-themed', '1');
     }
@@ -225,6 +244,7 @@
       else if (!r.ok) S.err = 'server:' + (j.error || r.status);
       else {
         S.data = j; S.err = null; S.at = Date.now();
+        if (!APP && !LS.get('dashGuideSeen')) setTimeout(startGuide, 400); // build D3: the first visit in a browser (the app runs its own first)
         if (S.store && !(j.stores || []).some((x) => x.key === S.store)) { S.store = ''; LS.set('dashGroup', ''); }
         S.prev = b && b.r.ok ? b.j : null; S.prevRange = S.prev ? c : null;
       }
@@ -255,15 +275,49 @@
   function render() {
     applyLook();
     const d = S.data;
-    const head = '<div class="bar-top">' + (APP ? '' : '<a class="icon-btn" href="./" aria-label="Back to the kitchen screen">' + icon('back') + '</a>') +
-      '<h1>Dashboard<small>' + esc(d ? (d.name || 'KDS') + ' · updated ' + hm(S.at) : 'Rhea') + '</small></h1>' +
-      (HOSTED ? '' : '<button class="icon-btn' + (S.loading ? ' spin' : '') + '" data-act="reload" aria-label="Refresh the numbers">' + icon('refresh') + '</button>') + '</div>';
+    // build D3: one slim bar. Inside the app the app's own bar carries these buttons, so the page has none.
+    const dark = document.documentElement.getAttribute('data-theme') === 'dark';
+    const fsOk = !APP && !HOSTED && document.fullscreenEnabled, fsOn = !!document.fullscreenElement;
+    const head = APP ? '' : '<div class="bar-top">' +
+      (d ? '<button class="icon-btn" data-act="menu" aria-label="Menu: look, colours, guide" aria-expanded="' + S.menu + '">' + icon('menu') + '</button>'
+        : HOSTED ? '' : '<a class="icon-btn" href="./" aria-label="Back to the kitchen screen">' + icon('back') + '</a>') +
+      '<h1>Dashboard<small>' + esc(d ? (d.name || 'KDS') + ', updated ' + hm(S.at) : 'Rhea') + '</small></h1>' +
+      (HOSTED ? '' : '<button class="icon-btn' + (S.loading ? ' spin' : '') + '" data-act="reload" aria-label="Refresh the numbers">' + icon('refresh') + '</button>') +
+      '<button class="icon-btn" data-act="mode" aria-label="' + (dark ? 'Light background' : 'Dark background') + '">' + icon(dark ? 'sun' : 'moon') + '</button>' +
+      (fsOk ? '<button class="icon-btn" data-act="full" aria-label="' + (fsOn ? 'Leave full screen' : 'Full screen') + '">' + icon(fsOn ? 'exitFull' : 'full') + '</button>' : '') + '</div>';
     let body;
     if (HOSTED) body = launcherHTML();
     else if (S.err && S.err !== 'down' || (S.err === 'down' && !d)) body = errorHTML();
     else if (!d) body = '<p class="empty">Loading…</p>';
     else body = (S.err === 'down' ? '<p class="how" role="status">The KDS tablet did not answer just now; showing the last numbers.</p>' : '') + controlsHTML(d) + dashHTML(d);
-    $('#app').innerHTML = '<div class="wrap">' + head + body + '<footer>Built by Pendekar SarBut, Inc. All rights reserved © 2026</footer></div>';
+    // the menu keeps its scroll and the button that had the focus when a choice in it draws the page again
+    const dr = $('.dmenu'), top = dr ? dr.scrollTop : 0, fa = document.activeElement, fk = fa && fa.dataset && fa.dataset.act ? '[data-act="' + fa.dataset.act + '"]' + (fa.dataset.arg != null ? '[data-arg="' + fa.dataset.arg + '"]' : '') : '';
+    $('#app').innerHTML = '<div class="wrap">' + head + body + '<footer>Built by Pendekar SarBut, Inc. All rights reserved © 2026</footer></div>' + (S.menu && d ? menuHTML(d) : '');
+    document.body.classList.toggle('locked', !!(S.menu && d));
+    const dr2 = $('.dmenu');
+    if (dr2) { dr2.scrollTop = top; const f = fk && dr2.querySelector(fk); if (f) f.focus(); else if (!dr) dr2.querySelector('.icon-btn[data-act="menuClose"]').focus(); }
+  }
+
+  /** Build D3 (owner): the menu at the top left: the look, each store's colours, the guide again, and (browser) back to the kitchen screen. */
+  function menuHTML(d) {
+    const pick = (act, val, cur, label) => '<button class="pick" data-act="' + act + '" data-arg="' + esc(val) + '" aria-pressed="' + (cur ? 'true' : 'false') + '">' + esc(label) + '</button>';
+    const look = (key, val, label) => pick('look', key + ':' + val, (LS.get(key) || ({ dashFont: 'system', dashSize: 'm', dashContrast: 'normal' }[key])) === val, label);
+    return '<div class="scrim" data-act="menuClose"></div><aside class="drawer dmenu" role="dialog" aria-modal="true" aria-labelledby="dmenu-t">' +
+      '<div class="dmenu-head"><h2 id="dmenu-t">Menu</h2><button class="icon-btn" data-act="menuClose" aria-label="Close the menu">' + icon('close') + '</button></div>' +
+      '<section class="look"><h3>Look</h3><div class="look-grid">' +
+        '<div><div class="lbl">Colours</div><div class="seg">' + (d.themes ? pick('colours', 'store', themed(), 'Store themes') : '') +
+          pick('colours', 'plain', !themed(), 'Plain') + '</div>' +
+          (LS.get('dashContrast') === 'high' && d.themes ? '<p class="cnote">High contrast uses plain black and white, so the store themes rest until it is Normal.</p>' : '') + '</div>' +
+        '<div><div class="lbl">Dark or light</div><div class="seg">' + pick('dmode', '', !modeNow(), themed() ? 'As the theme' : 'As the phone') +
+          pick('dmode', 'dark', modeNow() === 'dark', 'Dark') + pick('dmode', 'light', modeNow() === 'light', 'Light') + '</div>' +
+          (themed() && modeNow() ? '<p class="cnote">Each store keeps its own colours on the ' + (modeNow() === 'dark' ? 'coffee' : 'oat milk') + ' background; a colour too faint there is made deeper or lighter.</p>' : '') + '</div>' +
+        '<div><div class="lbl">Contrast</div><div class="seg">' + look('dashContrast', 'normal', 'Normal') + look('dashContrast', 'high', 'High') + '</div></div>' +
+        '<div><div class="lbl">Font</div><div class="seg">' + look('dashFont', 'system', 'System') + look('dashFont', 'readable', 'Easy to read') + look('dashFont', 'mono', 'Monospace') + '</div></div>' +
+        '<div><div class="lbl">Text size</div><div class="seg">' + look('dashSize', 's', 'Small') + look('dashSize', 'm', 'Normal') + look('dashSize', 'l', 'Large') + look('dashSize', 'xl', 'Extra large') + '</div></div>' +
+      '</div></section>' + coloursHTML(d) +
+      '<hr><button class="item-btn" data-act="guide">Show the guide again</button>' +
+      (APP ? '' : '<a class="item-btn" href="./">' + icon('back') + 'Back to the kitchen screen</a>') +
+      '</aside>';
   }
 
   const GUIDE = '<ol class="steps"><li>Install <b>Tailscale</b> on the KDS tablet and on your phone, and sign in on both with the <b>same account</b>.</li>' +
@@ -306,8 +360,6 @@
   function controlsHTML(d) {
     const pick = (act, val, cur, label, dot) => '<button class="pick" data-act="' + act + '" data-arg="' + esc(val) + '" aria-pressed="' + (cur ? 'true' : 'false') + '">' + (dot ? '<span class="dot" style="background:' + dot + '"></span>' : '') + esc(label) + '</button>';
     const st = storeOf(d);
-    const look = (key, val, label) => pick('look', key + ':' + val, (LS.get(key) || ({ dashFont: 'system', dashSize: 'm', dashContrast: 'normal' }[key])) === val, label);
-    const theme = document.documentElement.getAttribute('data-theme');
     return '<div class="controls">' +
       '<div class="row"><div class="seg" role="group" aria-label="Dates">' + RANGES.map(([k, l]) => pick('range', k, S.range === k, l)).join('') + '</div></div>' +
       '<div class="row"><span class="field">Compare with</span><div class="seg" role="group" aria-label="Compare with">' +
@@ -316,23 +368,14 @@
       // build S5: the store first (every store of the KDS, by name), then its platforms; all three platforms always
       '<div class="row"><label class="field">Store <select id="dstore"><option value="">All stores</option>' +
           (d.stores || []).map((s) => '<option value="' + esc(s.key) + '"' + (S.store === s.key ? ' selected' : '') + '>' + esc(s.name) + '</option>').join('') +
-        '</select></label></div>' +
-      '<div class="row"><div class="seg" role="group" aria-label="Platform">' + pick('plat', '', !S.plat, st ? 'All its platforms' : 'All platforms') +
+        '</select></label>' +
+      '<div class="seg" role="group" aria-label="Platform">' + pick('plat', '', !S.plat, st ? 'All its platforms' : 'All platforms') +
         PORDER.map((p) => {
           const off = st && !(st.platforms || {})[p];
           return off ? '<button class="pick" disabled aria-disabled="true" title="' + esc(st.name + ' is not set up on ' + PLAT[p].label) + '"><span class="dot" style="background:' + pc(p) + '"></span>' + PLAT[p].label + ' · not set up</button>'
             : pick('plat', p, S.plat === p, PLAT[p].label, pc(p));
         }).join('') + '</div></div>' +
-      '</div>' +
-      '<details class="look"' + (LS.get('dashLookOpen') === '1' ? ' open' : '') + '><summary>Look: colours, contrast, font, text size</summary><div class="look-grid">' +
-        // build DT: the store themes, or the plain dark / light of before
-        '<div><div class="lbl">Colours</div><div class="seg">' + (d.themes ? pick('colours', 'store', themed(), 'Store themes') : '') +
-          pick('colours', 'DARK', !themed() && theme === 'dark', d.themes ? 'Plain dark' : 'Dark') + pick('colours', 'LIGHT', !themed() && theme === 'light', d.themes ? 'Plain light' : 'Light') + '</div>' +
-          (LS.get('dashContrast') === 'high' && d.themes ? '<p class="cnote">High contrast uses plain black and white, so the store themes rest until it is Normal.</p>' : '') + '</div>' +
-        '<div><div class="lbl">Contrast</div><div class="seg">' + look('dashContrast', 'normal', 'Normal') + look('dashContrast', 'high', 'High') + '</div></div>' +
-        '<div><div class="lbl">Font</div><div class="seg">' + look('dashFont', 'system', 'System') + look('dashFont', 'readable', 'Easy to read') + look('dashFont', 'mono', 'Monospace') + '</div></div>' +
-        '<div><div class="lbl">Text size</div><div class="seg">' + look('dashSize', 's', 'Small') + look('dashSize', 'm', 'Normal') + look('dashSize', 'l', 'Large') + look('dashSize', 'xl', 'Extra large') + '</div></div>' +
-      '</div></details>' + coloursHTML(d);
+      '</div>';
   }
 
   // ------------------------------------------------------------------ build DT: the Colours editor (Managers and the owner; saved on the tablet)
@@ -593,8 +636,13 @@
       case 'reload': return load();
       case 'range': S.range = arg; LS.set('dashRange', arg); if (arg === 'custom' && !S.from) { S.from = S.to = ymd(new Date()); } return load();
       case 'plat': S.plat = arg; LS.set('dashPlat', arg); return render();
-      case 'theme': LS.set('theme', arg); return render();
-      case 'colours': if (arg === 'store') LS.set('dashColours', 'store'); else { LS.set('dashColours', 'plain'); LS.set('theme', arg); } return render();
+      case 'colours': LS.set('dashColours', arg === 'store' ? 'store' : 'plain'); return render();
+      case 'dmode': LS.set('dashMode', arg); return render();
+      case 'mode': return toggleMode();
+      case 'menu': S.menu = !S.menu; if (!S.menu) closeFocus(); return render();
+      case 'menuClose': S.menu = false; render(); return closeFocus();
+      case 'guide': S.menu = false; render(); if (APP) { location.href = 'rhea://guide'; return undefined; } return startGuide();
+      case 'full': return toggleFull();
       case 'tReset': { const e2 = editCopy(), b = (S.data.themes.builtIn || [])[+arg]; if (b) e2.themes[+arg] = Object.assign({}, b); return render(); }
       case 'tUndo': S.edit = null; S.editMsg = 'Changes undone: the saved colours are back.'; return render();
       case 'tSave': return saveThemes();
@@ -656,18 +704,102 @@
     applyLook();
   });
 
+  // ------------------------------------------------------------------ build D3: menu, dark / light, full screen, the guide, the app's handle
+  function closeFocus() { const b = $('[data-act="menu"]'); if (b) b.focus(); }
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    if (G.on) return endGuide(true);
+    if (S.menu) { S.menu = false; render(); closeFocus(); }
+  });
+  /** The sun / moon: the other background now (the store keeps its colours; the plain look changes with it). */
+  function toggleMode() {
+    const dark = document.documentElement.getAttribute('data-theme') === 'dark';
+    LS.set('dashMode', dark ? 'light' : 'dark');
+    render();
+  }
+  function toggleFull() {
+    try {
+      if (document.fullscreenElement) document.exitFullscreen();
+      else document.documentElement.requestFullscreen().catch(() => { S.fsErr = true; });
+    } catch (e) { /* the browser said no: the button stays as it was */ }
+  }
+  document.addEventListener('fullscreenchange', () => render());
+
+  /** The guide (owner: first-timers learn every icon): a ring round each part in turn and a short line under it; Next, Skip, Esc. */
+  const G = { on: false, i: 0, steps: [] };
+  function guideSteps() {
+    const s = [];
+    if (!APP) {
+      s.push(['[data-act="menu"]', 'Menu', 'Look (colours, dark or light, text size), each store\'s colours, this guide again and the kitchen screen.']);
+      s.push(['[data-act="reload"]', 'Refresh', 'Fresh numbers now. They also refresh by themselves every minute while the dates include today.']);
+      s.push(['[data-act="mode"]', 'Dark or light', 'Coffee or oat milk background. Each store keeps its own colours.']);
+      if ($('[data-act="full"]')) s.push(['[data-act="full"]', 'Full screen', 'Only the dashboard. Esc or this button again to leave.']);
+    }
+    s.push(['.seg[aria-label="Dates"]', 'Dates', 'Today, yesterday, the last 7 days, this week or month, or your own dates.']);
+    s.push(['.seg[aria-label="Compare with"]', 'Compare with', 'Each number shows how much it went up or down against these days.']);
+    s.push(['#dstore', 'Store and platform', 'One store or all of them, then GrabFood, GoFood or ShopeeFood.']);
+    s.push(['.kpis', 'The numbers', 'Items sold, preparation time, late orders and more. The arrow and the words say if it got better or worse.']);
+    return s.filter((x) => $(x[0]));
+  }
+  function startGuide() {
+    if (!S.data) return undefined;
+    G.steps = guideSteps(); G.i = 0; G.on = G.steps.length > 0;
+    return showStep();
+  }
+  function endGuide(skipped) {
+    G.on = false; LS.set('dashGuideSeen', '1');
+    const c = $('#coach'); if (c) c.remove();
+    return skipped;
+  }
+  function showStep() {
+    if (!G.on) return;
+    const st = G.steps[G.i], el = st && $(st[0]);
+    if (!el) return endGuide(false); // the part is gone (e.g. no data): the guide ends, nothing hangs
+    let c = $('#coach');
+    if (!c) { c = document.createElement('div'); c.id = 'coach'; document.body.appendChild(c); }
+    el.scrollIntoView({ block: 'center', behavior: 'instant' in document.documentElement.style ? 'instant' : 'auto' });
+    const r = el.getBoundingClientRect(), last = G.i === G.steps.length - 1;
+    c.innerHTML = '<div class="coach-ring" style="left:' + (r.left - 6) + 'px;top:' + (r.top - 6) + 'px;width:' + (r.width + 12) + 'px;height:' + (r.height + 12) + 'px"></div>' +
+      '<div class="coach-tip" role="dialog" aria-modal="true" aria-labelledby="coach-t" aria-describedby="coach-d"><h2 id="coach-t">' + esc(st[1]) + '</h2><p id="coach-d">' + esc(st[2]) + '</p>' +
+      '<div class="coach-row"><span>' + (G.i + 1) + ' of ' + G.steps.length + '</span><button class="pick" data-coach="skip">Skip</button>' +
+      '<button class="btnlink" data-coach="next">' + (last ? 'Done' : 'Next') + '</button></div></div>';
+    const tip = c.querySelector('.coach-tip'), h = tip.offsetHeight, below = r.bottom + 12 + h < window.innerHeight;
+    tip.style.top = Math.max(8, below ? r.bottom + 12 : r.top - 12 - h) + 'px';
+    tip.style.left = Math.max(8, Math.min(window.innerWidth - tip.offsetWidth - 8, r.left + r.width / 2 - tip.offsetWidth / 2)) + 'px';
+    c.querySelector('[data-coach="next"]').focus();
+  }
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-coach]'); if (!b) return;
+    if (b.dataset.coach === 'skip') return endGuide(true);
+    if (G.i < G.steps.length - 1) { G.i++; return showStep(); }
+    return endGuide(false);
+  });
+  window.addEventListener('resize', () => { if (G.on) showStep(); });
+
+  /** The app's bar calls these (Build D3): the page has no bar of its own inside the app. */
+  window.RheaDash = {
+    menu() { S.menu = !S.menu; render(); },
+    reload() { return load(); },
+    toggleMode,
+    guide() { S.menu = false; render(); startGuide(); },
+    look() {
+      const cs = getComputedStyle(document.documentElement), v = (k) => cs.getPropertyValue(k).trim();
+      return { mode: document.documentElement.getAttribute('data-theme') || 'dark', bg: v('--bg'), text: v('--text'), main: v('--main') };
+    },
+  };
+
   /** Build LF2 (owner, 3 Dec): a form is on screen (pairing code, login, a refused login): nothing redraws it, so what is typed stays. */
   const formShown = () => HOSTED || S.err === 'code' || S.err === 'login' || S.err === 'role';
   // fresh numbers every minute while the page is open and the dates include now; nothing while it is hidden
   setInterval(() => {
-    if (document.hidden || S.loading || S.edit || formShown()) return; // build DT: never redraw under the Colours editor
+    if (document.hidden || S.loading || S.edit || S.menu || G.on || formShown()) return; // build DT / D3: never redraw under the editor, the menu or the guide
     const [, t] = rangeOf();
     if (+t > Date.now() && Date.now() - S.at > 55000) load();
   }, 5000);
   // the chart is drawn at the page's width: redraw when it changes (rotation, window size)
   let lastW = window.innerWidth;
   window.addEventListener('resize', () => { if (Math.abs(window.innerWidth - lastW) > 40 && S.data) { lastW = window.innerWidth; render(); } });
-  document.addEventListener('visibilitychange', () => { if (!document.hidden && !S.edit && !formShown() && Date.now() - S.at > 55000) load(); });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && !S.edit && !S.menu && !G.on && !formShown() && Date.now() - S.at > 55000) load(); });
 
   applyLook();
   load();
