@@ -30,6 +30,12 @@
     params.delete('k');
     try { history.replaceState(null, '', location.pathname + (params.toString() ? '?' + params : '')); } catch (e) { /* old browser */ }
   }
+  // build D2: inside the Rhea app (KDS): the app hands over its login once (#t=…) and shows its own "Switch to KDS" button
+  const APP = params.get('app') === '1';
+  if (location.hash.indexOf('#t=') === 0) {
+    LS.set('token', location.hash.slice(3));
+    try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* old browser */ }
+  }
   /** Opened from https (the SOrder copy, installable as an app): it cannot read the KDS itself, it opens the KDS's own dashboard page. */
   const HOSTED = location.protocol === 'https:';
 
@@ -199,7 +205,7 @@
   function render() {
     applyLook();
     const d = S.data;
-    const head = '<div class="bar-top"><a class="icon-btn" href="./" aria-label="Back to the kitchen screen">' + icon('back') + '</a>' +
+    const head = '<div class="bar-top">' + (APP ? '' : '<a class="icon-btn" href="./" aria-label="Back to the kitchen screen">' + icon('back') + '</a>') +
       '<h1>Dashboard<small>' + esc(d ? (d.name || 'KDS') + ' · updated ' + hm(S.at) : 'Rhea') + '</small></h1>' +
       (HOSTED ? '' : '<button class="icon-btn' + (S.loading ? ' spin' : '') + '" data-act="reload" aria-label="Refresh the numbers">' + icon('refresh') + '</button>') + '</div>';
     let body;
