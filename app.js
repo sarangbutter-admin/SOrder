@@ -279,7 +279,7 @@
     const theme = S.themePref || set.theme || 'DARK';
     let base = theme === 'LIGHT' ? 'light' : 'dark';
     const bg = validHex(set.bg) ? set.bg : null, tx = validHex(set.text) ? set.text : null;
-    ['--bg', '--surface', '--text', '--muted', '--line', '--btn', '--btn-fg', '--font'].forEach((v) => root.style.removeProperty(v));
+    ['--bg', '--surface', '--text', '--muted', '--line', '--btn', '--btn-fg', '--font', '--main', '--main-fg', '--second'].forEach((v) => root.style.removeProperty(v));
     if (bg) base = lum(bg) < 0.4 ? 'dark' : 'light';
     root.setAttribute('data-theme', base);
     if (bg || tx) {
@@ -288,6 +288,13 @@
       if (bg) { root.style.setProperty('--bg', b); root.style.setProperty('--surface', mix(b, t, 0.08)); }
       if (t) { root.style.setProperty('--text', t); root.style.setProperty('--muted', mix(t, b, 0.35)); }
       root.style.setProperty('--line', mix(b, t || '#ffffff', 0.2));
+    }
+    // build KT: the Dashboard's 3-colour pattern (main = selected tab and chips, second = card lines); step colours never change
+    if (validHex(set.main)) { root.style.setProperty('--main', set.main); root.style.setProperty('--main-fg', onColor(set.main)); }
+    if (validHex(set.second)) {
+      const b2 = getComputedStyle(root).getPropertyValue('--bg').trim();
+      root.style.setProperty('--second', set.second);
+      root.style.setProperty('--line', validHex(b2) ? mix(b2, set.second, 0.45) : set.second);
     }
     if (validHex(set.button)) { root.style.setProperty('--btn', set.button); root.style.setProperty('--btn-fg', onColor(set.button)); }
     const fonts = { SANS: 'Helvetica, Arial, sans-serif', SERIF: 'Georgia, "Times New Roman", serif', MONO: 'ui-monospace, Menlo, Consolas, monospace', CURSIVE: '"Brush Script MT", "Comic Sans MS", cursive' };
