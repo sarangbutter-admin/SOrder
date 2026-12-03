@@ -278,8 +278,8 @@
         '<form class="form" data-form="code"><label class="lbl" for="dcode">Pairing code</label><input id="dcode" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="e.g. 482193" value="">' +
         (S.codeErr ? '<p class="err" role="alert">' + esc(S.codeErr) + '</p>' : '') + '<button class="btnlink" type="submit">Connect</button></form>' +
         '<details class="guide"><summary>How to open the dashboard from anywhere</summary>' + GUIDE + '</details>');
-      case 'login': return panel('Log in', 'Managers and the owner only. Use the name and PIN from Users and roles on the KDS.',
-        '<form class="form" data-form="login"><label class="lbl" for="dname">Name</label><input id="dname" autocomplete="username" value="' + esc(LS.get('dashName') || '') + '" placeholder="e.g. Sarang">' +
+      case 'login': return panel('Log in', 'Managers and the owner only. Use the name and PIN of a user in KDS → Settings → Users and roles.',
+        '<form class="form" data-form="login"><label class="lbl" for="dname">Name</label><input id="dname" autocomplete="username" value="' + esc(LS.get('dashName') || '') + '" placeholder="e.g. Janet">' +
         '<label class="lbl" for="dpin">PIN</label><input id="dpin" type="password" inputmode="numeric" autocomplete="current-password" placeholder="4 to 6 digits">' +
         '<label class="check"><input type="checkbox" id="dkeep" checked> Keep me logged in (30 days; once more after the KDS app restarts)</label>' +
         (S.loginErr ? '<p class="err" role="alert">' + esc(S.loginErr) + '</p>' : '') + '<button class="btnlink" type="submit"' + (S.loading ? ' disabled' : '') + '>' + (S.loading ? 'Logging in…' : 'Log in') + '</button></form>');
@@ -656,16 +656,18 @@
     applyLook();
   });
 
+  /** Build LF2 (owner, 3 Dec): a form is on screen (pairing code, login, a refused login): nothing redraws it, so what is typed stays. */
+  const formShown = () => HOSTED || S.err === 'code' || S.err === 'login' || S.err === 'role';
   // fresh numbers every minute while the page is open and the dates include now; nothing while it is hidden
   setInterval(() => {
-    if (document.hidden || S.loading || S.edit) return; // build DT: never redraw under the Colours editor
+    if (document.hidden || S.loading || S.edit || formShown()) return; // build DT: never redraw under the Colours editor
     const [, t] = rangeOf();
     if (+t > Date.now() && Date.now() - S.at > 55000) load();
   }, 5000);
   // the chart is drawn at the page's width: redraw when it changes (rotation, window size)
   let lastW = window.innerWidth;
   window.addEventListener('resize', () => { if (Math.abs(window.innerWidth - lastW) > 40 && S.data) { lastW = window.innerWidth; render(); } });
-  document.addEventListener('visibilitychange', () => { if (!document.hidden && !S.edit && Date.now() - S.at > 55000) load(); });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && !S.edit && !formShown() && Date.now() - S.at > 55000) load(); });
 
   applyLook();
   load();
