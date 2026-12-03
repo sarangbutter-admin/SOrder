@@ -650,6 +650,7 @@
   function opState() {
     const p = (S.data && S.data.policy) || {}; const until = Math.max(S.pauseUntil || 0, p.pausedUntil || 0);
     if (!policyOpen()) return { k: 'closed', label: 'Closed', tip: 'Closed now. Opens ' + (p.hours || '') };
+    if (p.closedByHand) return { k: 'closed', label: 'Closed', tip: 'Closed by hand on the KDS: orders still show, nothing is accepted by itself' };
     if (until > now()) { const d = new Date(until); return { k: 'paused', label: 'Paused ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes()), tip: 'Paused: no merchant app is visited until then' }; }
     return { k: 'open', label: 'Open', tip: 'Open' };
   }
