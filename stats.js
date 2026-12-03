@@ -19,6 +19,12 @@
     back: 'M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z',
     up: 'M7 14l5-5 5 5H7z',
     down: 'M7 10l5 5 5-5H7z',
+    bag: 'M18 6h-2c0-2.21-1.79-4-4-4S8 3.79 8 6H6c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm-6-2c1.1 0 2 .9 2 2h-4c0-1.1.9-2 2-2zm6 16H6V8h2v2c0 .55.45 1 1 1s1-.45 1-1V8h4v2c0 .55.45 1 1 1s1-.45 1-1V8h2v12z',
+    timer: 'M15 1H9v2h6V1zm-4 13h2V8h-2v6zm8.03-6.61l1.42-1.42c-.43-.51-.9-.99-1.41-1.41l-1.42 1.42A8.962 8.962 0 0 0 12 4c-4.97 0-9 4.03-9 9s4.02 9 9 9 9-4.03 9-9c0-2.12-.74-4.07-1.97-5.61zM12 20c-3.87 0-7-3.13-7-7s3.13-7 7-7 7 3.13 7 7-3.13 7-7 7z',
+    check: 'M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z',
+    prep: 'M11 9H9V2H7v7H5V2H3v7c0 2.12 1.66 3.84 3.75 3.97V22h2.5v-9.03C11.34 12.84 13 11.12 13 9V2h-2v7zm5-3v8h2.5v8H21V2c-2.76 0-5 2.24-5 4z',
+    bike: 'M15.5 5.5c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zM5 12c-2.8 0-5 2.2-5 5s2.2 5 5 5 5-2.2 5-5-2.2-5-5-5zm0 8.5c-1.9 0-3.5-1.6-3.5-3.5s1.6-3.5 3.5-3.5 3.5 1.6 3.5 3.5-1.6 3.5-3.5 3.5zm5.8-10l2.4-2.4.8.8c1.3 1.3 3 2.1 5.1 2.1V9c-1.5 0-2.7-.6-3.6-1.5l-1.9-1.9c-.5-.4-1-.6-1.6-.6s-1.1.2-1.4.6L7.8 8.4c-.4.4-.6.9-.6 1.4 0 .6.2 1.1.6 1.4L11 14v5h2v-6.2l-2.2-2.3zM19 12c-2.8 0-5 2.2-5 5s2.2 5 5 5 5-2.2 5-5-2.2-5-5-5zm0 8.5c-1.9 0-3.5-1.6-3.5-3.5s1.6-3.5 3.5-3.5 3.5 1.6 3.5 3.5-1.6 3.5-3.5 3.5z',
+    print: 'M19 8H5c-1.66 0-3 1.34-3 3v6h4v4h12v-4h4v-6c0-1.66-1.34-3-3-3zm-3 11H8v-5h8v5zm3-7c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1zm-1-9H6v4h12V3z',
     refresh: 'M17.65 6.35A7.958 7.958 0 0 0 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0 1 12 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z',
   };
   const icon = (n) => '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="' + PATH[n] + '"/></svg>';
@@ -45,11 +51,55 @@
     plat: LS.get('dashPlat') || '', store: LS.get('dashGroup') || '', // build S5: a store is its name, its platforms inside it
     data: null, err: null, loading: false, at: 0, prodAll: false,
     cmp: LS.get('dashCmp') || 'auto', prev: null, prevRange: null,
+    edit: null, editMsg: '', saving: false, // build DT: the Colours editor
   };
+  // ------------------------------------------------------------------ build DT: colour themes (saved on the KDS tablet, the same for every phone)
+  const hexOk = (v) => /^#[0-9a-f]{6}$/i.test(v || '');
+  const rgb = (h) => { const v = parseInt(h.slice(1), 16); return [(v >> 16) & 255, (v >> 8) & 255, v & 255]; };
+  const toHex = (c) => '#' + c.map((x) => Math.round(Math.max(0, Math.min(255, x))).toString(16).padStart(2, '0')).join('').toUpperCase();
+  /** a mixed with b: t = how much of a. */
+  const mix = (a, b, t) => { const x = rgb(a), y = rgb(b); return toHex(x.map((v, i) => v * t + y[i] * (1 - t))); };
+  const lum = (h) => { const c = rgb(h).map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; };
+  const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+  const COFFEE = '#2B1D16', OAT = '#F3ECE0';
+  const isDarkBg = (bg) => lum(bg) < 0.2;
+  /** Every colour of the page from a theme's three: words, lines, cards and the words on a main-colour button follow the background. */
+  function paletteOf(t) {
+    const dark = isDarkBg(t.bg), text = dark ? OAT : COFFEE;
+    const ink = ratio('#111111', t.main) >= ratio('#FFFFFF', t.main) ? '#111111' : '#FFFFFF';
+    return {
+      dark, '--bg': t.bg, '--text': text, '--muted': mix(text, t.bg, dark ? 0.74 : 0.72), '--line': mix(text, t.bg, dark ? 0.2 : 0.16),
+      '--surface': dark ? mix(text, t.bg, 0.07) : mix('#FFFFFF', t.bg, 0.62), '--chip': mix(text, t.bg, 0.1), '--chip-hover': mix(text, t.bg, 0.16),
+      '--main': t.main, '--main-ink': ink, '--main-soft': mix(t.main, t.bg, dark ? 0.2 : 0.14), '--second': t.second, '--third': mix(text, t.bg, 0.55),
+      '--focus': t.main, '--selection': mix(t.main, t.bg, 0.35),
+    };
+  }
+  const VARS = ['--bg', '--text', '--muted', '--line', '--surface', '--chip', '--chip-hover', '--main', '--main-ink', '--main-soft', '--second', '--third', '--focus', '--selection'];
+  /** The themes in use: the editor's while it is open (live preview), else the tablet's. */
+  const themesNow = () => S.edit || (S.data && S.data.themes) || null;
+  const themed = () => !!themesNow() && (LS.get('dashColours') || 'store') === 'store' && LS.get('dashContrast') !== 'high';
+  function themeOf(key) {
+    const th = themesNow(); if (!th) return null;
+    const i = key && th.stores && th.stores[key] != null ? th.stores[key] : th.all;
+    return th.themes[Math.max(0, Math.min(th.themes.length - 1, i | 0))];
+  }
+  /** Chart colours, one per platform: the theme's main, second and a quiet third; the platforms' own colours on the plain look. */
+  function pc(p) {
+    if (!themed()) return PLAT[p].color;
+    return ['var(--main)', 'var(--second)', 'var(--third)'][PORDER.indexOf(p)] || 'var(--third)';
+  }
+
   function applyLook() {
     const r = document.documentElement;
     const t = LS.get('theme'); // shared with the kitchen screen
-    const dark = t ? t !== 'LIGHT' : !(window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches);
+    let dark = t ? t !== 'LIGHT' : !(window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches);
+    VARS.forEach((v) => r.style.removeProperty(v));
+    r.removeAttribute('data-themed');
+    if (themed()) {
+      const pal = paletteOf(themeOf(S.store));
+      VARS.forEach((v) => r.style.setProperty(v, pal[v]));
+      dark = pal.dark; r.setAttribute('data-themed', '1');
+    }
     r.setAttribute('data-theme', dark ? 'dark' : 'light');
     r.setAttribute('data-contrast', LS.get('dashContrast') === 'high' ? 'high' : 'normal');
     r.setAttribute('data-font', LS.get('dashFont') || 'system');
@@ -270,16 +320,86 @@
       '<div class="row"><div class="seg" role="group" aria-label="Platform">' + pick('plat', '', !S.plat, st ? 'All its platforms' : 'All platforms') +
         PORDER.map((p) => {
           const off = st && !(st.platforms || {})[p];
-          return off ? '<button class="pick" disabled aria-disabled="true" title="' + esc(st.name + ' is not set up on ' + PLAT[p].label) + '"><span class="dot" style="background:' + PLAT[p].color + '"></span>' + PLAT[p].label + ' · not set up</button>'
-            : pick('plat', p, S.plat === p, PLAT[p].label, PLAT[p].color);
+          return off ? '<button class="pick" disabled aria-disabled="true" title="' + esc(st.name + ' is not set up on ' + PLAT[p].label) + '"><span class="dot" style="background:' + pc(p) + '"></span>' + PLAT[p].label + ' · not set up</button>'
+            : pick('plat', p, S.plat === p, PLAT[p].label, pc(p));
         }).join('') + '</div></div>' +
       '</div>' +
-      '<details class="look"' + (LS.get('dashLookOpen') === '1' ? ' open' : '') + '><summary>Look: dark / light, contrast, font, text size</summary><div class="look-grid">' +
-        '<div><div class="lbl">Screen</div><div class="seg">' + pick('theme', 'DARK', theme === 'dark', 'Dark') + pick('theme', 'LIGHT', theme === 'light', 'Light') + '</div></div>' +
+      '<details class="look"' + (LS.get('dashLookOpen') === '1' ? ' open' : '') + '><summary>Look: colours, contrast, font, text size</summary><div class="look-grid">' +
+        // build DT: the store themes, or the plain dark / light of before
+        '<div><div class="lbl">Colours</div><div class="seg">' + (d.themes ? pick('colours', 'store', themed(), 'Store themes') : '') +
+          pick('colours', 'DARK', !themed() && theme === 'dark', d.themes ? 'Plain dark' : 'Dark') + pick('colours', 'LIGHT', !themed() && theme === 'light', d.themes ? 'Plain light' : 'Light') + '</div>' +
+          (LS.get('dashContrast') === 'high' && d.themes ? '<p class="cnote">High contrast uses plain black and white, so the store themes rest until it is Normal.</p>' : '') + '</div>' +
         '<div><div class="lbl">Contrast</div><div class="seg">' + look('dashContrast', 'normal', 'Normal') + look('dashContrast', 'high', 'High') + '</div></div>' +
         '<div><div class="lbl">Font</div><div class="seg">' + look('dashFont', 'system', 'System') + look('dashFont', 'readable', 'Easy to read') + look('dashFont', 'mono', 'Monospace') + '</div></div>' +
         '<div><div class="lbl">Text size</div><div class="seg">' + look('dashSize', 's', 'Small') + look('dashSize', 'm', 'Normal') + look('dashSize', 'l', 'Large') + look('dashSize', 'xl', 'Extra large') + '</div></div>' +
-      '</div></details>';
+      '</div></details>' + coloursHTML(d);
+  }
+
+  // ------------------------------------------------------------------ build DT: the Colours editor (Managers and the owner; saved on the tablet)
+  const PARTS = [['bg', 'Background'], ['main', 'Main (buttons, first bars)'], ['second', 'Second (other bars, rings)']];
+  function themeNote(t) {
+    const out = [];
+    [['main', 'Main'], ['second', 'Second']].forEach(([k, l]) => {
+      const r = ratio(t[k], t.bg);
+      out.push(r < 3 ? '<span class="warnnote">' + l + ' is faint on this background (' + r.toFixed(1) + ':1; bars need 3:1). Pick a ' + (isDarkBg(t.bg) ? 'lighter' : 'darker') + ' colour.</span>'
+        : l + ' ' + r.toFixed(1) + ':1 ✓');
+    });
+    return 'Words ' + ratio(isDarkBg(t.bg) ? OAT : COFFEE, t.bg).toFixed(1) + ':1 ✓ · ' + out.join(' · ');
+  }
+  function previewHTML(t) {
+    const p = paletteOf(t);
+    return '<div class="preview" style="background:' + p['--surface'] + ';color:' + p['--text'] + ';border-color:' + p['--line'] + '" aria-hidden="true">' +
+      '<span class="pv-title">Items sold <b>128</b></span>' +
+      '<span class="pv-bars"><i style="height:70%;background:' + t.main + '"></i><i style="height:45%;background:' + t.second + '"></i><i style="height:90%;background:' + t.main + '"></i><i style="height:30%;background:' + t.second + '"></i><i style="height:60%;background:' + p['--third'] + '"></i></span>' +
+      '<span class="pv-btn" style="background:' + t.main + ';color:' + p['--main-ink'] + '">Button</span></div>';
+  }
+  function coloursHTML(d) {
+    const th = themesNow(); if (!th || HOSTED) return '';
+    const opts = (cur) => th.themes.map((t, i) => '<option value="' + i + '"' + (i === cur ? ' selected' : '') + '>' + (i + 1) + '. ' + esc(t.name) + '</option>').join('');
+    const trio = (t) => '<span class="trio" aria-hidden="true"><span class="sw" style="background:' + t.bg + '"></span><span class="sw" style="background:' + t.main + '"></span><span class="sw" style="background:' + t.second + '"></span></span>';
+    const assignRow = (key, label) => {
+      const cur = key && th.stores && th.stores[key] != null ? th.stores[key] : (key ? -1 : th.all);
+      const shown = cur < 0 ? th.all : cur;
+      return '<div class="arow"><label class="field" for="as-' + esc(key || 'all') + '"><span class="aname">' + esc(label) + '</span></label>' +
+        '<select id="as-' + esc(key || 'all') + '" data-assign="' + esc(key) + '">' + (key ? '<option value="-1"' + (cur < 0 ? ' selected' : '') + '>Same as All stores</option>' : '') + opts(cur) + '</select>' + trio(th.themes[shown]) + '</div>';
+    };
+    const cards = th.themes.map((t, i) => '<fieldset class="tcard" data-card="' + i + '"><legend>Theme ' + (i + 1) + '</legend>' +
+      '<label class="lbl" for="tn-' + i + '">Name</label><input id="tn-' + i + '" class="tname" data-tf="name" data-i="' + i + '" maxlength="24" value="' + esc(t.name) + '">' +
+      '<div data-pv="' + i + '">' + previewHTML(t) + '</div>' +
+      PARTS.map(([k, l]) => '<div class="crow"><label for="tc-' + i + k + '">' + l + '</label>' +
+        '<input type="color" id="tc-' + i + k + '" data-tf="' + k + '" data-i="' + i + '" value="' + esc(t[k]).toLowerCase() + '">' +
+        '<input class="hex num" data-tf="' + k + '" data-i="' + i + '" value="' + esc(t[k]) + '" maxlength="7" aria-label="' + l + ' of theme ' + (i + 1) + ' as #RRGGBB" spellcheck="false" autocomplete="off"></div>').join('') +
+      '<p class="cnote" data-note="' + i + '">' + themeNote(t) + '</p>' +
+      '<button class="pick" data-act="tReset" data-arg="' + i + '">Back to the built-in colours</button></fieldset>').join('');
+    return '<details class="look colours"' + (LS.get('dashColoursOpen') === '1' ? ' open' : '') + '><summary>Colours for each store (every phone)</summary><div class="cgrid">' +
+      '<p class="hint">Each store shows in its own theme when it is picked above. Changes show here at once; <b>Save for every phone</b> keeps them on the KDS tablet. Words, lines and button text follow the background by themselves.</p>' +
+      '<h3>Which store uses which theme</h3><div class="assign">' + assignRow('', 'All stores') + (d.stores || []).map((st) => assignRow(st.key, st.name)).join('') + '</div>' +
+      '<h3>The six themes</h3><div class="themes">' + cards + '</div>' +
+      '<div class="row save">' + (S.edit ? '<button class="btnlink" data-act="tSave"' + (S.saving ? ' disabled' : '') + '>' + (S.saving ? 'Saving…' : 'Save for every phone') + '</button><button class="btnlink line" data-act="tUndo">Undo my changes</button>' : '<span class="cnote">No changes yet.</span>') + '</div>' +
+      (S.editMsg ? '<p class="cnote" role="status">' + esc(S.editMsg) + '</p>' : '') + '</div></details>';
+  }
+  /** The editor's copy, made on the first change (the saved themes stay as they are until Save). */
+  function editCopy() {
+    if (!S.edit) S.edit = JSON.parse(JSON.stringify(S.data.themes));
+    S.editMsg = '';
+    return S.edit;
+  }
+  async function saveThemes() {
+    if (!S.edit) return;
+    S.saving = true; render();
+    try {
+      const headers = { 'x-code': LS.get('code'), 'content-type': 'application/json' };
+      const token = LS.get('token'); if (token) headers['x-token'] = token;
+      const r = await fetch('/api/dashThemes', { method: 'POST', headers, body: JSON.stringify({ themes: S.edit.themes, all: S.edit.all, stores: S.edit.stores }), cache: 'no-store' });
+      let j = {}; try { j = await r.json(); } catch (e) { /* empty */ }
+      if (r.ok && j.themes) {
+        S.data.themes = j.themes; S.edit = null;
+        S.editMsg = 'Saved: every phone shows these colours now.' + ((j.notTaken || []).length ? ' Not taken: ' + j.notTaken.join('; ') + '.' : '');
+      } else if (r.status === 403) S.editMsg = 'Only Managers and the owner can change the colours. Nothing was saved.';
+      else if (r.status === 401) S.editMsg = 'Log in again, then Save. Nothing was saved.';
+      else S.editMsg = 'The KDS tablet said no (' + r.status + '). Nothing was saved; try again.';
+    } catch (e) { S.editMsg = 'The KDS tablet did not answer. Nothing was saved; your changes are still here, try again.'; }
+    S.saving = false; render();
   }
 
   function whatLabel(d) {
@@ -325,32 +445,32 @@
   }
 
   function kpisHTML(m, pm) {
-    const k = (title, big, line, bad, dl) => '<div class="kpi"><h3>' + title + '</h3><div class="big num' + (bad ? ' bad' : '') + '">' + big + '</div><p>' + line + '</p>' + (dl || '') + '</div>';
+    const k = (title, big, line, bad, dl, ic) => '<div class="kpi"><div class="kpi-head"><span class="ic">' + icon(ic) + '</span><h3>' + title + '</h3></div><div class="big num' + (bad ? ' bad' : '') + '">' + big + '</div><p>' + line + '</p>' + (dl || '') + '</div>';
     const p0 = pm || null;
     const pr = m.prep, ac = m.accept, dr = m.driver, p = m.print;
     return '<div class="kpis">' +
       k('Items sold', n0(m.items), '<b class="num">' + n0(m.orders) + '</b> orders' + (m.cancelled ? ' · <b class="num">' + n0(m.cancelled) + '</b> cancelled' : ''), false,
-        delta('count', m.items, p0 ? p0.items : 0, !!p0 && (p0.orders + p0.cancelled) > 0)) +
+        delta('count', m.items, p0 ? p0.items : 0, !!p0 && (p0.orders + p0.cancelled) > 0), 'bag') +
       k('Ready late', pr.judged ? pct(pr.latePct) : '–', pr.judged
         ? '<b class="num">' + n0(pr.late) + '</b> of ' + n0(pr.judged) + ' · total <b class="num">' + dur(pr.totalOverMs) + '</b> · avg <b class="num">' + dur(pr.avgOverMs) + '</b> over'
         : 'No order with a deadline was marked Ready yet', pr.late > 0,
-        pr.judged ? delta('pct', pr.latePct, p0 ? p0.prep.latePct : 0, !!p0 && p0.prep.judged > 0) : '') +
+        pr.judged ? delta('pct', pr.latePct, p0 ? p0.prep.latePct : 0, !!p0 && p0.prep.judged > 0) : '', 'timer') +
       k('Accept late', ac.clockN ? pct(ac.latePct) : '–', ac.clockN
         ? '<b class="num">' + n0(ac.late) + '</b> of ' + n0(ac.clockN) + ' · total <b class="num">' + dur(ac.totalLateMs) + '</b> · avg <b class="num">' + dur(ac.avgLateMs) + '</b> late'
         : 'No accept countdown recorded yet', ac.late > 0,
-        ac.clockN ? delta('pct', ac.latePct, p0 ? p0.accept.latePct : 0, !!p0 && p0.accept.clockN > 0) : '') +
+        ac.clockN ? delta('pct', ac.latePct, p0 ? p0.accept.latePct : 0, !!p0 && p0.accept.clockN > 0) : '', 'check') +
       k('Preparation', pr.n ? dur(pr.avgMs) : '–', pr.n
         ? 'average to Ready · on time with <b class="num">' + dur(pr.avgLeftMs) + '</b> left on average' + (pr.noReady ? ' · ' + n0(pr.noReady) + ' without a Ready time' : '')
         : 'No order marked Ready yet', false,
-        pr.n ? delta('time', pr.avgMs, p0 ? p0.prep.avgMs : 0, !!p0 && p0.prep.n > 0) : '') +
+        pr.n ? delta('time', pr.avgMs, p0 ? p0.prep.avgMs : 0, !!p0 && p0.prep.n > 0) : '', 'prep') +
       k('Driver wait', dr.waitN ? dur(dr.avgWaitMs) : '–', dr.waitN
         ? 'average until Ready · <b class="num">' + n0(dr.waited) + '</b> of ' + n0(dr.waitN) + ' drivers waited · arrived <b class="num">' + dur(dr.avgArriveMs) + '</b> after Accept'
         : (dr.arrivedN ? n0(dr.arrivedN) + ' arrivals, none with a Ready time yet' : 'No driver arrival recorded yet'), false,
-        dr.waitN ? delta('time', dr.avgWaitMs, p0 ? p0.driver.avgWaitMs : 0, !!p0 && p0.driver.waitN > 0) : '') +
+        dr.waitN ? delta('time', dr.avgWaitMs, p0 ? p0.driver.avgWaitMs : 0, !!p0 && p0.driver.waitN > 0) : '', 'bike') +
       k('Print time', p.n ? dur(p.avgMs) : '–', p.n
         ? 'average to the first printed ticket · ' + n0(p.n) + ' printed' + (p.notPrinted ? ' · <b class="num">' + n0(p.notPrinted) + '</b> not printed' : '')
         : 'No printed ticket recorded yet', false,
-        p.n ? delta('time', p.avgMs, p0 ? p0.print.avgMs : 0, !!p0 && p0.print.n > 0) : '') +
+        p.n ? delta('time', p.avgMs, p0 ? p0.print.avgMs : 0, !!p0 && p0.print.n > 0) : '', 'print') +
       '</div>';
   }
 
@@ -362,14 +482,24 @@
       return [p, (d.platforms || {})[p] || { items: 0, orders: 0 }, ((S.prev && S.prev.platforms) || {})[p] || { items: 0 }];
     }).filter(Boolean);
     if (!rows.length) return '';
-    const total = rows.reduce((a, r) => a + (r[1].items || 0), 0) || 1;
-    return '<section><h2>Items sold by platform' + (st ? ' · ' + esc(st.name) : '') + '</h2><div class="share">' + rows.map(([p, m, pm]) => {
+    const sum = rows.reduce((a, r) => a + (r[1].items || 0), 0), total = sum || 1;
+    // build DT: a ring of the same shares (the bars beside it carry the names and numbers, so the ring is never the only way to read them)
+    const R = 52, C = 2 * Math.PI * R, live = rows.filter((r) => (r[1].items || 0) > 0), gap = live.length > 1 ? 3 : 0;
+    let off = 0;
+    const segs = live.map(([p, m]) => {
+      const len = C * m.items / total, seg = '<circle cx="66" cy="66" r="' + R + '" fill="none" stroke="' + pc(p) + '" stroke-width="18" stroke-dasharray="' + Math.max(0, len - gap).toFixed(2) + ' ' + C.toFixed(2) + '" stroke-dashoffset="' + (-off).toFixed(2) + '" transform="rotate(-90 66 66)"/>';
+      off += len; return seg;
+    }).join('');
+    const ring = '<div class="ring"><svg viewBox="0 0 132 132" role="img" aria-label="' + esc(rows.map(([p, m]) => PLAT[p].label + ' ' + Math.round((m.items || 0) * 100 / total) + '%').join(', ')) + '">' +
+      '<circle cx="66" cy="66" r="' + R + '" fill="none" stroke="var(--chip)" stroke-width="18"/>' + segs +
+      '<text x="66" y="66" text-anchor="middle" class="ring-big">' + n0(sum) + '</text><text x="66" y="84" text-anchor="middle" class="ring-sub">items</text></svg></div>';
+    return '<section><h2>Items sold by platform' + (st ? ' · ' + esc(st.name) : '') + '</h2><div class="share-wrap">' + ring + '<div class="share">' + rows.map(([p, m, pm]) => {
       const w = Math.round((m.items || 0) * 1000 / total) / 10, sk = skippedText(m);
-      return '<div class="line"><span class="name"><span class="sw" style="background:' + PLAT[p].color + '"></span>' + PLAT[p].label + '</span>' +
-        '<div class="track" aria-hidden="true"><div class="fill" style="width:' + w + '%;background:' + PLAT[p].color + '"></div></div>' +
+      return '<div class="line"><span class="name"><span class="sw" style="background:' + pc(p) + '"></span>' + PLAT[p].label + '</span>' +
+        '<div class="track" aria-hidden="true"><div class="fill" style="width:' + w + '%;background:' + pc(p) + '"></div></div>' +
         '<span class="val num"><b>' + n0(m.items) + '</b> items <small>· ' + w + '% · ' + plural(m.orders || 0, 'order') +
           (S.prev ? ' · ' + n0(pm.items) + ' before' : '') + (sk ? ' · not counted: ' + esc(sk) : '') + '</small></span></div>';
-    }).join('') + '</div></section>';
+    }).join('') + '</div></div></section>';
   }
 
   function seriesHTML(d) {
@@ -386,7 +516,7 @@
     let bars = '', labels = '';
     s.buckets.forEach((b, i) => {
       let y = H - B; const x = L + i * ((W - L) / n) + gap / 2;
-      plats.forEach((p, j) => { const v = vals[i][j]; if (!v) return; const h = (H - B - T) * v / max; y -= h; bars += '<rect x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + h.toFixed(1) + '" rx="2" fill="' + PLAT[p].color + '"><title>' + esc(lbl(b.t) + (hour ? ':00' : '') + ' · ' + PLAT[p].label + ': ' + v + ' items') + '</title></rect>'; });
+      plats.forEach((p, j) => { const v = vals[i][j]; if (!v) return; const h = (H - B - T) * v / max; y -= h; bars += '<rect x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + h.toFixed(1) + '" rx="2" fill="' + pc(p) + '" stroke="var(--bg)" stroke-width="1"><title>' + esc(lbl(b.t) + (hour ? ':00' : '') + ' · ' + PLAT[p].label + ': ' + v + ' items') + '</title></rect>'; });
       if (i % every === 0) labels += '<text x="' + (x + bw / 2).toFixed(1) + '" y="' + (H - 8) + '" font-size="12" text-anchor="middle">' + lbl(b.t) + '</text>';
     });
     const grid = '<line x1="' + L + '" x2="' + W + '" y1="' + (H - B) + '" y2="' + (H - B) + '" stroke="var(--line)"/><line x1="' + L + '" x2="' + W + '" y1="' + T + '" y2="' + T + '" stroke="var(--line)" stroke-dasharray="3 4"/>' +
@@ -394,7 +524,7 @@
     const total = vals.reduce((a, v) => a + v.reduce((x, y) => x + y, 0), 0);
     return '<section><h2>Items sold per ' + (hour ? 'hour' : 'day') + '</h2><p class="hint">By the time the order came in.</p>' +
       '<div class="chart"><svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(total + ' items sold, per ' + (hour ? 'hour' : 'day') + ', by platform') + '">' + grid + bars + labels + '</svg></div>' +
-      '<div class="legend">' + plats.map((p) => '<span><span class="sw" style="background:' + PLAT[p].color + '"></span>' + PLAT[p].label + '</span>').join('') + '</div></section>';
+      '<div class="legend">' + plats.map((p) => '<span><span class="sw" style="background:' + pc(p) + '"></span>' + PLAT[p].label + '</span>').join('') + '</div></section>';
   }
 
   function storesHTML(d) {
@@ -416,7 +546,8 @@
     const body = list.map((s) => {
       const ps = (S.prev && (S.prev.stores || []).find((x) => x.key === s.key)) || null;
       const plats = PORDER.filter((p) => (s.platforms || {})[p] && (!S.plat || S.plat === p));
-      const name = '<span class="store-name"><span class="sw" style="background:' + hex6(s.color) + '"></span>' + esc(s.name) + '</span>';
+      const sc = themed() ? (themeOf(s.key) || {}).main : hex6(s.color);
+      const name = '<span class="store-name"><span class="sw" style="background:' + sc + '"></span>' + esc(s.name) + '</span>';
       if (S.plat) { // one platform picked: the store's row is that platform
         const e = (s.platforms || {})[S.plat]; if (!e) return '';
         return row('', name + '<span class="sub">' + PLAT[S.plat].label + '</span>', e.m, ps && (ps.platforms || {})[S.plat] ? ps.platforms[S.plat].m : null);
@@ -424,7 +555,7 @@
       return row('store-row', name + '<span class="sub">' + (plats.length ? plats.map((p) => PLAT[p].label).join(' · ') : 'no platform yet') + '</span>', s.m, ps ? ps.m : null) +
         plats.map((p) => {
           const e = s.platforms[p];
-          const lbl = '<span class="plat-name"><span class="sw" style="background:' + PLAT[p].color + '"></span>' + PLAT[p].label + '</span>' + (e.setUp ? '' : '<span class="sub">not in the KDS Stores list</span>');
+          const lbl = '<span class="plat-name"><span class="sw" style="background:' + pc(p) + '"></span>' + PLAT[p].label + '</span>' + (e.setUp ? '' : '<span class="sub">not in the KDS Stores list</span>');
           return row('plat-row', lbl, e.m, ps && (ps.platforms || {})[p] ? ps.platforms[p].m : null);
         }).join('');
     }).join('');
@@ -463,6 +594,10 @@
       case 'range': S.range = arg; LS.set('dashRange', arg); if (arg === 'custom' && !S.from) { S.from = S.to = ymd(new Date()); } return load();
       case 'plat': S.plat = arg; LS.set('dashPlat', arg); return render();
       case 'theme': LS.set('theme', arg); return render();
+      case 'colours': if (arg === 'store') LS.set('dashColours', 'store'); else { LS.set('dashColours', 'plain'); LS.set('theme', arg); } return render();
+      case 'tReset': { const e2 = editCopy(), b = (S.data.themes.builtIn || [])[+arg]; if (b) e2.themes[+arg] = Object.assign({}, b); return render(); }
+      case 'tUndo': S.edit = null; S.editMsg = 'Changes undone: the saved colours are back.'; return render();
+      case 'tSave': return saveThemes();
       case 'look': { const i = arg.indexOf(':'); LS.set(arg.slice(0, i), arg.slice(i + 1)); return render(); }
       case 'cmp': S.cmp = arg; LS.set('dashCmp', arg); return load();
       case 'prodAll': S.prodAll = !S.prodAll; return render();
@@ -494,20 +629,43 @@
   document.addEventListener('change', (e) => {
     const t = e.target;
     if (t.id === 'dstore') { S.store = t.value; LS.set('dashGroup', t.value); S.plat = ''; LS.set('dashPlat', ''); render(); }
+    if (t.dataset && t.dataset.assign != null) { // build DT: a store's theme
+      const e2 = editCopy(), v = +t.value;
+      if (!t.dataset.assign) e2.all = v; else if (v < 0) delete e2.stores[t.dataset.assign]; else e2.stores[t.dataset.assign] = v;
+      return render();
+    }
+    if (t.dataset && t.dataset.tf) return render(); // a colour or a name was finished: draw the page again with it
     if (t.id === 'dfrom' || t.id === 'dto') { S[t.id === 'dfrom' ? 'from' : 'to'] = t.value; LS.set(t.id === 'dfrom' ? 'dashFrom' : 'dashTo', t.value); load(); }
   });
-  document.addEventListener('toggle', (e) => { if (e.target.matches && e.target.matches('details.look')) LS.set('dashLookOpen', e.target.open ? '1' : '0'); }, true);
+  document.addEventListener('toggle', (e) => {
+    if (!e.target.matches) return;
+    if (e.target.matches('details.colours')) LS.set('dashColoursOpen', e.target.open ? '1' : '0');
+    else if (e.target.matches('details.look')) LS.set('dashLookOpen', e.target.open ? '1' : '0');
+  }, true);
+  // build DT: while a colour is being picked or typed, only its card and the page colours change (the field keeps the focus)
+  document.addEventListener('input', (e) => {
+    const t = e.target; if (!t.dataset || !t.dataset.tf) return;
+    const i = +t.dataset.i, k = t.dataset.tf, th = editCopy().themes[i];
+    if (k === 'name') { th.name = t.value.slice(0, 24); return; }
+    let v = t.value.trim(); if (v && v[0] !== '#') v = '#' + v;
+    if (!hexOk(v)) return; // half typed: wait for the rest
+    th[k] = v.toUpperCase();
+    document.querySelectorAll('[data-i="' + i + '"][data-tf="' + k + '"]').forEach((x) => { if (x !== t) x.value = x.type === 'color' ? v.toLowerCase() : v.toUpperCase(); });
+    const pv = $('[data-pv="' + i + '"]'); if (pv) pv.innerHTML = previewHTML(th);
+    const nt = $('[data-note="' + i + '"]'); if (nt) nt.innerHTML = themeNote(th);
+    applyLook();
+  });
 
   // fresh numbers every minute while the page is open and the dates include now; nothing while it is hidden
   setInterval(() => {
-    if (document.hidden || S.loading) return;
+    if (document.hidden || S.loading || S.edit) return; // build DT: never redraw under the Colours editor
     const [, t] = rangeOf();
     if (+t > Date.now() && Date.now() - S.at > 55000) load();
   }, 5000);
   // the chart is drawn at the page's width: redraw when it changes (rotation, window size)
   let lastW = window.innerWidth;
   window.addEventListener('resize', () => { if (Math.abs(window.innerWidth - lastW) > 40 && S.data) { lastW = window.innerWidth; render(); } });
-  document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - S.at > 55000) load(); });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && !S.edit && Date.now() - S.at > 55000) load(); });
 
   applyLook();
   load();
